@@ -11,6 +11,14 @@ authors.workspace = true
 [lints]
 workspace = true
 
+[lib]
+name = "monitorly_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "monitorly-server"
+path = "src/main.rs"
+
 [dependencies]
 anyhow.workspace = true
 async-trait.workspace = true
@@ -43,6 +51,22 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 url.workspace = true
 uuid.workspace = true
+arc-swap = "1"
+hickory-resolver = { version = "0.26", default-features = false, features = ["system-config", "tokio"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+
+axum = { version = "0.8", features = ["ws", "multipart", "macros"] }
+axum-server = { version = "0.9", default-features = false, features = ["tls-rustls-no-provider"] }
+csv = "1"
+ipnet = "2"
+mime_guess = "2"
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+rust-embed = { version = "8", features = ["include-exclude"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+tower = "0.5"
+tower-http = { version = "0.7", features = ["compression-gzip", "limit", "trace"] }
 
 [dev-dependencies]
 tempfile.workspace = true
+hmac = "0.13"
+tokio-tungstenite.workspace = true

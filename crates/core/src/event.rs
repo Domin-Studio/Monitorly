@@ -170,6 +170,7 @@ impl Event {
 }
 
 /// Messages pushed to dashboards over `GET /api/v1/live`.
+#[allow(clippy::large_enum_variant)] // Messages are short-lived; boxing would only add noise.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum LiveMessage {

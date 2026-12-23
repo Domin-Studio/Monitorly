@@ -40,6 +40,7 @@ pub enum AgentMessage {
     },
 }
 
+#[allow(clippy::large_enum_variant)] // Messages are short-lived; boxing would only add noise.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ServerMessage {

@@ -201,7 +201,6 @@ impl Row {
                 let raw = self.0.try_get_raw(i).map_err(err)?;
                 let kind = raw.type_info().kind();
                 let is_null = raw.is_null();
-                drop(raw);
                 use sqlx::any::AnyTypeInfoKind as K;
                 let p = match kind {
                     _ if is_null => Param::Text(None),
