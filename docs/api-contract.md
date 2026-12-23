@@ -12,7 +12,9 @@ and `crates/status-pages/src/schema.rs`. This page lists routes. The published r
 - Lists return `{ "data": [...], "next_cursor": string|null }`; pass `?cursor=&limit=` (default 50, max 200).
 - Errors: `{ "error": { "code", "message", "fields"?: { field: message } } }`. Codes: `not_found` 404,
   `validation_failed` 422, `conflict` 409, `unauthenticated` 401, `forbidden` 403, `rate_limited` 429
-  (with `Retry-After`), `unavailable` 503, `internal` 500, `bad_request` 400.
+  (with `Retry-After`), `unavailable` 503, `internal` 500, `bad_request` 400, `payload_too_large` 413,
+  `method_not_allowed` 405. Signing in has further codes, all 401, see below.
+- Until the setup is finished, every route except those under `/setup` answers 503 `unavailable`.
 - `PATCH` accepts any subset of the writable fields. `DELETE` and actions without a result return 204.
 - "Writable" below names fields accepted by POST (create) and PATCH (update).
 
@@ -34,7 +36,7 @@ After a successful setup the server restarts its router in place; poll `GET /set
 |---|---|
 | `GET /auth/config` | → `{ registration, email_enabled, auth_plugins: [{id,name}], version }` |
 | `POST /auth/register` | `{ email, name, password, invite? }` → `{ user, verification_required }` |
-| `POST /auth/login` | `{ email, password, code?, provider? }` → `{ user }` or 401 code `totp_required` / `invalid_credentials` / `email_unverified` |
+| `POST /auth/login` | `{ email, password, code?, provider? }` → `{ user }` or 401 code `totp_required` / `invalid_credentials` / `email_unverified` / `locked` |
 | `POST /auth/logout` | → 204 |
 | `POST /auth/forgot` | `{ email }` → 204 always |
 | `POST /auth/reset` | `{ token, password }` → 204 |
@@ -48,6 +50,10 @@ After a successful setup the server restarts its router in place; poll `GET /set
 | `POST /me/totp/disable` | `{ password, code }` → 204 |
 | `GET /me/sessions` | → Session list; `DELETE /me/sessions/{id}`; `DELETE /me/sessions` ends all others |
 | `POST /me/invitations/accept` | `{ token }` → Organisation |
+
+`locked`: failed passwords count for each combination of email address and client address, 10 in 15 minutes. A second limit
+of 200 in an hour counts for the email address from all clients together. Wrong second factors are counted for the account:
+after 10, signing in pauses for 5 minutes, and longer each time.
 
 ## Organisations
 
@@ -65,7 +71,7 @@ After a successful setup the server restarts its router in place; poll `GET /set
 | Route | Notes |
 |---|---|
 | `GET ORG/monitors` | `?status=&kind=&group=&tag=&q=` |
-| `POST ORG/monitors` | writable: `name, description, group_id, tags, spec, settings, enabled` → Monitor. Heartbeat monitors return `{ monitor, heartbeat_token, signing_secret }`; other kinds `{ monitor }` |
+| `POST ORG/monitors` | writable: `name, description, group_id, tags, spec, settings, enabled` → Monitor. Heartbeat monitors return `{ monitor, heartbeat_token, signing_secret }`; other kinds `{ monitor }`. Credentials in `spec`, including fields with `format: "password"` of plugin monitors, are moved to the vault and replaced by a reference |
 | `POST ORG/monitors/test` | `{ spec, settings }` → CheckOutcome (runs once, not stored) |
 | `GET/PATCH/DELETE ORG/monitors/{id}` | |
 | `POST ORG/monitors/{id}/check` | run now → 202 |
@@ -98,7 +104,7 @@ Signed requests add `X-Monitorly-Timestamp: <ms>` and `X-Monitorly-Signature: v1
 | `GET ORG/overview` | → `{ counts: { total, up, down, degraded, pending, maintenance, paused }, uptime_24h, uptime_30d, active_incidents: Incident[], events: Event[] (20), response: SeriesPoint[] (24 h), agents: Agent[], announcements: ProviderIncident[], monitors: [{id,name,status,latency_ms,bars: (number\|null)[]}] }`. `bars` = hourly uptime % for 24 h |
 | `GET ORG/events` | Event list, `?kind=&monitor=` |
 | `GET ORG/analytics` | `?from=&to=&monitor=&group=` → `{ total: UptimeStats, previous: UptimeStats, mttr_ms, series: SeriesPoint[], monitors: [{ monitor_id, name, stats: UptimeStats, provider_downtime_ms }], locations: [{ location, name, stats: UptimeStats }], incidents_by_day: [{date,count}], failures_by_kind: [{kind,count}] }` |
-| `GET ORG/analytics/export` | `?format=csv\|json&dataset=summary\|series\|outages\|results&from=&to=&monitor=` → file (streamed) |
+| `GET ORG/analytics/export` | `?format=csv\|json&dataset=summary\|series\|outages\|results&from=&to=&monitor=&group=` → file (streamed) |
 
 ## Incidents and maintenance
 
@@ -109,15 +115,15 @@ Signed requests add `X-Monitorly-Timestamp: <ms>` and `X-Monitorly-Signature: v1
 | `GET/PATCH/DELETE ORG/incidents/{id}` | writable: `title, severity, cause, monitor_ids, status_page_ids` |
 | `POST ORG/incidents/{id}/updates` | `{ status, message, public, notify_subscribers }` → Incident |
 | `POST ORG/incidents/{id}/acknowledge` | → Incident |
-| `GET/POST ORG/maintenance`; `GET/PATCH/DELETE ORG/maintenance/{id}` | writable: `title, description, starts_at, ends_at, recurrence, monitor_ids, status_page_ids, notify_subscribers`; PATCH also `status` |
+| `GET/POST ORG/maintenance`; `GET/PATCH/DELETE ORG/maintenance/{id}` | writable: `title, description, starts_at, ends_at, recurrence, timezone, monitor_ids, status_page_ids, notify_subscribers`; PATCH also `status` |
 
 ## Notifications
 
 | Route | Notes |
 |---|---|
-| `GET ORG/channel-kinds` | → `[{ kind, name, fields: [{ name, label, type: "text"\|"password"\|"textarea"\|"number"\|"select"\|"bool"\|"list", required, sensitive, help, options?, default? }] }]`, plugins included |
-| `GET/POST ORG/channels`; `PATCH/DELETE ORG/channels/{id}` | writable: `name, kind, config, enabled`; sending the mask keeps a stored value |
-| `POST ORG/channels/{id}/test` | → `{ ok, message }`; `POST ORG/channels/test` with `{ kind, config }` tests before saving |
+| `GET ORG/channel-kinds` | → `[{ kind, name, description, fields: [{ name, label, type: "text"\|"password"\|"textarea"\|"number"\|"select"\|"bool"\|"list", required, sensitive, help, options?: string[], default? }] }]`, plugins included |
+| `GET/POST ORG/channels`; `PATCH/DELETE ORG/channels/{id}` | writable: `name, kind` (POST only)`, config, enabled, allow_private`. Sending the mask keeps a stored value, but when the destination changes, stored secrets must be sent again (422). `allow_private` needs an administrator and the instance setting |
+| `POST ORG/channels/{id}/test` | → `{ ok, message }`; `POST ORG/channels/test` with `{ kind, config, allow_private? }` tests before saving |
 | `GET/POST ORG/rules`; `PATCH/DELETE ORG/rules/{id}` | writable: `name, enabled, config: RuleConfig` |
 | `GET ORG/deliveries` | `?status=&channel=`; `POST ORG/deliveries/{id}/retry` |
 
@@ -159,7 +165,7 @@ Public pages: `GET /status/{slug}` or the custom domain root, `/status/{slug}/su
 | `GET ORG/monitors/{id}/provider-incidents` | overlapping or active incidents of linked providers |
 | `POST ORG/monitors/detect-provider` | `{ host }` → `{ provider_id: string\|null, evidence }` |
 | `POST /provider-hooks/{token}` | inbound webhook for custom providers |
-| `GET/POST ORG/automations`; `GET/PATCH/DELETE ORG/automations/{id}` | writable: `name, enabled, config`; saving a webhook trigger returns `{ automation, webhook_url }`, otherwise `{ automation }` |
+| `GET/POST ORG/automations`; `GET/PATCH/DELETE ORG/automations/{id}` | writable: `name, enabled, config`; PATCH also `rotate_webhook: true` for a new address. → `{ automation }`, with `webhook_url` only when the address is new: on creation, on a change to a webhook trigger and on rotation. `allow_private` in an HTTP action needs an administrator and the instance setting |
 | `POST ORG/automations/{id}/run`; `GET ORG/automations/{id}/runs` | |
 | `POST /hooks/{token}` | automation webhook trigger |
 
@@ -173,8 +179,11 @@ Public pages: `GET /status/{slug}` or the custom domain root, `/status/{slug}/su
 | `POST /plugins/install` | `{ upload_id, granted: string[] }` → Plugin; also updates an installed plugin |
 | `PATCH /plugins/{id}` | `{ enabled?, settings?, granted? }`; `DELETE /plugins/{id}` |
 | `GET /plugins/{id}/logs` | PluginLog list |
-| `GET ORG/widgets` | → `[{ plugin_id, widget, title, output }]` declarative output, see plugin docs |
+| `GET ORG/widgets` | → `[{ plugin_id, widget, title, output, error }]` declarative output, see plugin docs. `error` is the reason if the widget failed, otherwise null |
 | `GET ORG/monitor-kinds` | → plugin monitor types: `[{ plugin_id, name, description, config_schema }]` |
+| `POST ORG/plugins/{plugin}/sources/{source}` | `{ config? }` → `{ columns: string[], rows: [][] }`. Reads a data source of a plugin; the result is not stored. Scope `plugins:read`, 60 a minute for each organisation |
+
+Values of settings declared as passwords are encrypted, and masked when read.
 
 ## Instance administration
 
@@ -192,5 +201,6 @@ The connection is receive-only. On reconnect, refetch what is on screen.
 
 ## Operations
 
+`GET /api/v1/tls/ask?domain=` answers 200 if a reverse proxy may obtain a certificate for the domain (no session needed).
 `GET /healthz` (process is alive), `GET /readyz` (database reachable, scheduler running),
 `GET /metrics` (Prometheus, needs `MONITORLY_METRICS_TOKEN` as bearer unless requested from loopback).

@@ -358,8 +358,10 @@ Events are not repeated if the call fails, and two calls can overlap. Use `at`, 
 Input: `{ "source": "…", "org_id": "org_…", "config": { … } }`. Result: `{ "columns": ["Region", "Users"], "rows": [["eu", 120]] }`
 with up to 50 columns and 5,000 rows of text, numbers, booleans or null.
 
-The runtime supports this method, but no part of Monitorly 0.1 calls it. A plugin whose only capability is a data source has
-no effect yet.
+Called when somebody presses **Read** in the section Data on the page of the plugin, or with the API:
+`POST /api/v1/orgs/{org}/plugins/{plugin}/sources/{source}` with `{ "config": { … } }`. The token needs the scope
+`plugins:read`, and an organisation can do this 60 times a minute. The configuration is checked against `config_schema`
+first. The call may take 20 seconds. The result goes to the caller and is not stored.
 
 ## Host functions
 

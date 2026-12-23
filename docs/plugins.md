@@ -24,7 +24,30 @@ again.
 | Dashboard widget | Overview |
 | Status page component | Status page editor, Plugin block |
 | Sign-in method | Sign-in page |
-| Automation step | Automations, Add step |
+| Automation step | Settings, Automations, Add step |
+| Data source | Page of the plugin, Data. Shows current values, nothing is stored |
+
+A `.mplug` file can have up to 16 MiB. If you wait longer than 15 minutes before confirming, choose it again.
+
+Settings of a plugin apply to every organisation, so everybody on the instance shares, for example, its access token.
+
+### Available plugins
+
+| Plugin | Adds |
+|---|---|
+| Error budget | A dashboard widget, a status page component and an automation step for service level targets |
+| Fediverse server | Monitor for Mastodon and similar servers |
+| GitHub Actions | Monitor for workflow runs |
+| GitHub Issues | Automation steps for issues |
+| HTTP sign-in | Sign-in that asks a web service of yours |
+| Matrix | Notification channel |
+| Slack status | Provider feed |
+
+### Update
+
+When the marketplace has a newer version that fits your Monitorly, it shows **Update**. For a plugin from a file, upload the
+new file. Settings and data are kept. An older version than the installed one is refused; remove the plugin first if you
+really want to go back.
 
 ## Permissions
 
@@ -41,9 +64,11 @@ granted, not against what the plugin claims.
 | Receive events | Every status change, incident and maintenance of every organisation, with monitor names and targets |
 | Store data | Up to 1,000 entries of its own, 256 KiB each |
 
-You can refuse single permissions. The plugin keeps running, and whatever needs the permission fails with a message that names
-it. "Connect to any website" together with a permission to see data means the plugin could send that data anywhere: grant this
-combination only to plugins you trust.
+You can refuse single permissions. The plugin keeps running, and whatever needs the permission fails with a message that
+names it. "Connect to any website" together with a permission to see data means the plugin could send that data anywhere:
+grant this combination only to plugins you trust.
+
+You can withdraw a permission later on the page of the plugin.
 
 An update that asks for more shows the new permissions before it is installed.
 
@@ -81,8 +106,8 @@ records the reason.
 **A check reports "Plugin check failed".** The text after the colon is the reason. If a permission has not been granted, it
 is named there.
 
-**The plugin was disabled automatically.** Open its log. It contains the plugin's own messages and every fault. Update the
-plugin or fix its settings, then enable it again.
+**The plugin was disabled automatically.** Open its log. It contains the plugin's own messages and every fault of the last 14
+days. Update the plugin or fix its settings, then enable it again.
 
 **"It needs Monitorly …" or "It uses plugin API …".** The package was made for a different version. Update Monitorly or
 install another version of the plugin.
@@ -98,5 +123,5 @@ you change them, so replace those first.
 
 ## Another marketplace
 
-The catalogue is a JSON file. To use your own, change the marketplace URL in the instance settings. The format is described in
-[marketplace/README.md](../marketplace/README.md). Installing from a file works without any marketplace, also offline.
+The catalogue is a JSON file. To use your own, change the marketplace URL in the instance settings. The format is described
+in [marketplace/README.md](../marketplace/README.md). Installing from a file works without any marketplace, also offline.

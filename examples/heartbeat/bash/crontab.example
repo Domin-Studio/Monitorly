@@ -1,0 +1,8 @@
+# Every day at 3:00. The monitor uses the cron expression "0 3 * * *" and the time zone of this machine.
+# The file with the token should be readable for the owner only (chmod 600) and look like this:
+#
+#   export MONITORLY_URL=https://monitor.example.com
+#   export MONITORLY_MONITOR=mon_...
+#   export MONITORLY_HEARTBEAT_TOKEN=mhb_...
+
+0 3 * * * . "$HOME/.config/backup-heartbeat" && "$HOME/bin/heartbeat.sh" /usr/local/bin/backup --full

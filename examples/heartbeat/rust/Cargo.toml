@@ -1,0 +1,15 @@
+[package]
+name = "monitorly-heartbeat-example"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Not part of the workspace of the server.
+[workspace]
+
+[dependencies]
+hex = "0.4"
+hmac = "0.12"
+serde_json = "1"
+sha2 = "0.10"
+ureq = "3"

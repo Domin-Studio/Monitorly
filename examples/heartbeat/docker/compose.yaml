@@ -1,0 +1,16 @@
+# Start: docker compose up -d --build
+# Run the job at once: docker compose exec job heartbeat.sh job.sh
+services:
+  job:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    init: true
+    restart: unless-stopped
+    environment:
+      # Must match the time zone of the monitor, whose cron expression is "0 3 * * *".
+      TZ: ${TZ:-UTC}
+      MONITORLY_URL: ${MONITORLY_URL:?}
+      MONITORLY_MONITOR: ${MONITORLY_MONITOR:?}
+      MONITORLY_HEARTBEAT_TOKEN: ${MONITORLY_HEARTBEAT_TOKEN:?}
+      MONITORLY_HEARTBEAT_SECRET: ${MONITORLY_HEARTBEAT_SECRET:-}
