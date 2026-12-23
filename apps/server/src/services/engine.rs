@@ -77,6 +77,8 @@ pub struct Engine {
     permits: Arc<Semaphore>,
     pub running: AtomicUsize,
     pub waiting: AtomicUsize,
+    /// Checks skipped because this machine ran out of ports or files.
+    pub starved: AtomicUsize,
     /// How late the most recent check started.
     pub lag_ms: AtomicI64,
 }
@@ -95,6 +97,7 @@ impl Engine {
             permits: Arc::new(Semaphore::new(concurrency)),
             running: 0.into(),
             waiting: 0.into(),
+            starved: 0.into(),
             lag_ms: 0.into(),
         }
     }
@@ -517,6 +520,14 @@ async fn run_once(app: &App, m: &Monitor, location: &str) -> Option<CheckOutcome
             Dispatch::Unavailable => return None,
         }
     };
+    if outcome.details.contains_key(monitorly_monitoring::LOCAL_LIMIT) {
+        // Reporting this as an outage would blame healthy targets for an overloaded checker.
+        let n = app.engine.starved.fetch_add(1, Ordering::Relaxed);
+        if n.is_multiple_of(100) {
+            tracing::error!(%location, message = %outcome.message, "checks are skipped: this machine is out of network ports or files; use longer intervals or agents");
+        }
+        return None;
+    }
     Some(redactor.outcome(outcome))
 }
 

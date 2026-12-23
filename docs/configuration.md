@@ -202,6 +202,7 @@ container, this means that you need a token.
 | `monitorly_uptime_seconds` | Time since the start |
 | `monitorly_monitors`, `monitorly_monitors_by_status` | Number of monitors |
 | `monitorly_checks_running`, `monitorly_checks_waiting` | Checks at this moment, and those waiting for a free place |
+| `monitorly_checks_skipped_total` | Checks skipped because the machine ran out of [network ports or files](troubleshooting.md#checks) |
 | `monitorly_scheduler_lag_ms` | How late the latest check started |
 | `monitorly_writer_queue` | Results waiting to be stored |
 | `monitorly_results_written_total`, `monitorly_results_dropped_total` | Results stored, and results lost because the database could not keep up |

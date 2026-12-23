@@ -36,6 +36,7 @@ use monitorly_core::{
 use monitorly_security::NetPolicy;
 use serde::{Deserialize, Serialize};
 
+pub use net::LOCAL_LIMIT;
 pub use rustls::pki_types::CertificateDer;
 
 use crate::net::Fail;

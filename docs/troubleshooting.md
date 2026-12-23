@@ -33,6 +33,14 @@ container itself, not the host.
 
 **The setup or every other page answers 503.** The installation is not finished. Open `/setup`.
 
+## Checks
+
+**"Checks are skipped: this machine is out of network ports or files".** Every check opens a new connection, and the operating
+system keeps its port reserved for one to two minutes. With default settings that allows roughly 450 checks per second against the same
+address on Linux, and roughly 130 in total on Windows. Skipped checks do not count as outages. Use longer intervals, move
+monitors to [agents](agents.md), or widen the port range: `net.ipv4.ip_local_port_range` on Linux,
+`netsh int ipv4 set dynamicport tcp` on Windows.
+
 ## Signing in
 
 **Signing in seems to work, but the sign-in page comes back.** The public address begins with `https://`, but you opened the

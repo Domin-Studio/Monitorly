@@ -1,14 +1,22 @@
 //! HTTP plumbing: error mapping, request extractors, client address and response headers.
 
-use std::{collections::BTreeMap, net::IpAddr};
+use std::{
+    collections::BTreeMap,
+    net::IpAddr,
+    sync::{Arc, Mutex},
+    task::Poll,
+    time::Duration,
+};
 
 use axum::{
     Json,
+    body::BodyDataStream,
     extract::{ConnectInfo, FromRequest, FromRequestParts, Request},
-    http::{HeaderMap, HeaderValue, StatusCode, header, request::Parts},
+    http::{HeaderMap, HeaderValue, Method, StatusCode, header, request::Parts},
     middleware::Next,
     response::{IntoResponse, Response},
 };
+use futures_util::StreamExt;
 use monitorly_core::Error;
 use serde::{Deserialize, Deserializer, de::DeserializeOwned};
 use serde_json::json;
@@ -101,7 +109,13 @@ fn rejection(status: StatusCode, text: &str) -> Response {
 /// Gives errors raised by the framework, e.g. for a wrong method, the format of all other API errors.
 pub async fn json_errors(req: Request, next: Next) -> Response {
     let api = req.uri().path().starts_with("/api/");
+    let (req, rest) = keep_large_body(req);
     let r = next.run(req).await;
+    if r.status() == StatusCode::PAYLOAD_TOO_LARGE
+        && let Some(rest) = rest
+    {
+        discard(&rest).await;
+    }
     let plain = match r.headers().get(header::CONTENT_TYPE) {
         Some(t) => t.as_bytes().starts_with(b"text/plain"),
         None => r.status() == StatusCode::METHOD_NOT_ALLOWED,
@@ -118,6 +132,44 @@ pub async fn json_errors(req: Request, next: Next) -> Response {
         }
     }
     new
+}
+
+type SharedBody = Arc<Mutex<BodyDataStream>>;
+
+/// Keeps a handle on bodies that may turn out to be too large.
+fn keep_large_body(req: Request) -> (Request, Option<SharedBody>) {
+    let small = |h: &HeaderMap| {
+        h.get(header::CONTENT_LENGTH)
+            .and_then(|v| v.to_str().ok()?.parse::<u64>().ok())
+            .is_some_and(|n| n <= 64 * 1024)
+    };
+    if small(req.headers()) || matches!(*req.method(), Method::GET | Method::HEAD) {
+        return (req, None);
+    }
+    let (parts, body) = req.into_parts();
+    let shared = Arc::new(Mutex::new(body.into_data_stream()));
+    let rest = shared.clone();
+    let stream = futures_util::stream::poll_fn(move |cx| {
+        shared.lock().unwrap_or_else(|e| e.into_inner()).poll_next_unpin(cx)
+    });
+    (Request::from_parts(parts, axum::body::Body::from_stream(stream)), Some(rest))
+}
+
+/// Reads what is left of a refused body. Closing the connection while the client is still sending would
+/// show it a network error in place of the answer.
+async fn discard(body: &SharedBody) {
+    const MOST: usize = 64 * 1024 * 1024;
+    let mut left = MOST;
+    let read = std::future::poll_fn(|cx| {
+        loop {
+            match body.lock().unwrap_or_else(|e| e.into_inner()).poll_next_unpin(cx) {
+                Poll::Ready(Some(Ok(b))) if b.len() < left => left -= b.len(),
+                Poll::Ready(_) => return Poll::Ready(()),
+                Poll::Pending => return Poll::Pending,
+            }
+        }
+    });
+    let _ = tokio::time::timeout(Duration::from_secs(10), read).await;
 }
 
 /// JSON body whose rejections use the API error format.

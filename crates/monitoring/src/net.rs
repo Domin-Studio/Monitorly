@@ -138,9 +138,28 @@ pub(crate) fn host_port(host: &str, port: u16) -> String {
     }
 }
 
+/// Detail that marks an outcome caused by a limit of the checking machine.
+pub const LOCAL_LIMIT: &str = "local_limit";
+
+/// This machine has no network ports, files or buffers left. That says nothing about the target.
+fn local_limit(e: &io::Error) -> bool {
+    match e.raw_os_error() {
+        // WSAEMFILE, WSAEADDRINUSE (no free port for an outgoing connection), WSAENOBUFS.
+        Some(n) if cfg!(windows) => [10024, 10048, 10055].contains(&n),
+        // ENFILE and EMFILE; ENOBUFS and EADDRNOTAVAIL on Linux.
+        Some(n) if cfg!(target_os = "linux") => [23, 24, 99, 105].contains(&n),
+        Some(n) => [23, 24].contains(&n),
+        None => false,
+    }
+}
+
 /// Explains an I/O error in terms of what was being done.
 pub(crate) fn io_fail(e: &io::Error, doing: &str) -> Fail {
     use io::ErrorKind as K;
+    if local_limit(e) {
+        let why = "the machine that runs this check has no free network ports or files left";
+        return Fail::new(FailureKind::Internal, format!("{doing}: {why}")).with(LOCAL_LIMIT, true);
+    }
     let why = match e.kind() {
         K::ConnectionRefused => "connection refused",
         K::ConnectionReset => "connection reset by the server",
@@ -197,6 +216,10 @@ pub(crate) async fn connect(run: &Run<'_>, host: &str, port: u16) -> Result<Conn
             Ok(stream) => {
                 let _ = stream.set_nodelay(true);
                 return Ok(Connected { stream, addr, dns, connect: begun.elapsed() });
+            }
+            // With IPv6 switched off, its addresses fail like this. It is not a shortage.
+            Err(e) if addr.is_ipv6() && e.kind() == io::ErrorKind::AddrNotAvailable => {
+                last = last.or_else(|| Some(io::ErrorKind::NetworkUnreachable.into()));
             }
             Err(e) => last = Some(e),
         }
@@ -515,6 +538,16 @@ pub(crate) async fn within<T>(limit: Duration, f: impl Future<Output = T>) -> Op
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_shortage_on_this_machine_is_not_blamed_on_the_target() {
+        let code = if cfg!(windows) { 10048 } else { 24 };
+        let o = io_fail(&io::Error::from_raw_os_error(code), "Could not connect").into_outcome();
+        assert_eq!(o.failure, Some(FailureKind::Internal));
+        assert!(o.details.contains_key(LOCAL_LIMIT));
+        let o = io_fail(&io::ErrorKind::ConnectionRefused.into(), "Could not connect").into_outcome();
+        assert!(!o.details.contains_key(LOCAL_LIMIT));
+    }
 
     #[test]
     fn clip_flattens_and_shortens() {

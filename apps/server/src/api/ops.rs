@@ -176,6 +176,12 @@ pub async fn metrics(
         n(app.engine.waiting.load(Ordering::Relaxed)),
     );
     metric(
+        "checks_skipped_total",
+        "counter",
+        "Checks skipped because the machine ran out of network ports or files.",
+        n(app.engine.starved.load(Ordering::Relaxed)),
+    );
+    metric(
         "scheduler_lag_ms",
         "gauge",
         "How late the latest check started.",
