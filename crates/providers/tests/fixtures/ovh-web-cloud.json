@@ -1,0 +1,516 @@
+{
+ "page": {
+  "id": "gw3vvyn2b3bh",
+  "name": "Web Cloud",
+  "url": "https://web-cloud.status-ovhcloud.com",
+  "time_zone": "Etc/UTC",
+  "updated_at": "2026-12-23T01:04:26.468Z"
+ },
+ "components": [
+  {
+   "id": "mp4cw2ksr9mb",
+   "name": "Registration",
+   "status": "operational",
+   "created_at": "2021-06-30T12:19:23.774Z",
+   "updated_at": "2026-12-02T12:44:08.079Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-06-29",
+   "group_id": "vpdfhtpb0zph",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "9wqkcnmxzstb",
+   "name": "France",
+   "status": "operational",
+   "created_at": "2021-06-30T12:19:44.296Z",
+   "updated_at": "2026-09-24T08:22:58.753Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-06-29",
+   "group_id": "xzvp84m353hd",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "bf9wjy3qnmvf",
+   "name": "Mailbox Access",
+   "status": "partial_outage",
+   "created_at": "2021-06-30T12:21:17.741Z",
+   "updated_at": "2026-12-10T09:42:19.003Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-06-29",
+   "group_id": "3q8rmmfzg4r2",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "hv1v3t1b3rh0",
+   "name": "Mailbox Access",
+   "status": "partial_outage",
+   "created_at": "2025-08-13T12:58:20.351Z",
+   "updated_at": "2026-12-10T09:42:19.034Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2025-08-13",
+   "group_id": "kgljcb1wsv15",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "555km9thnq5r",
+   "name": "Mail Flow",
+   "status": "partial_outage",
+   "created_at": "2021-06-30T12:21:16.475Z",
+   "updated_at": "2026-12-10T09:42:19.062Z",
+   "position": 2,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-06-29",
+   "group_id": "3q8rmmfzg4r2",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "9nmddb02w9nq",
+   "name": "Cluster100",
+   "status": "partial_outage",
+   "created_at": "2024-06-19T09:26:50.690Z",
+   "updated_at": "2026-12-22T15:10:55.492Z",
+   "position": 2,
+   "description": null,
+   "showcase": false,
+   "start_date": "2024-06-19",
+   "group_id": "2fkfhxvh1l1w",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "mlhmgxxc60xn",
+   "name": "Cluster151",
+   "status": "partial_outage",
+   "created_at": "2026-01-19T10:34:00.242Z",
+   "updated_at": "2026-12-22T15:12:10.206Z",
+   "position": 2,
+   "description": null,
+   "showcase": true,
+   "start_date": "2026-01-19",
+   "group_id": "q7xjtpk6vpbt",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "3q8rmmfzg4r2",
+   "name": "Collaborative solutions || EmailPro",
+   "status": "partial_outage",
+   "created_at": "2021-06-30T12:21:19.600Z",
+   "updated_at": "2023-05-16T12:09:06.669Z",
+   "position": 3,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "gw3vvyn2b3bh",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "jzdbrqqy7tr0",
+   "name": "Cluster102",
+   "status": "partial_outage",
+   "created_at": "2025-09-26T22:17:24.258Z",
+   "updated_at": "2026-12-22T15:10:55.537Z",
+   "position": 3,
+   "description": null,
+   "showcase": false,
+   "start_date": "2025-09-26",
+   "group_id": "2fkfhxvh1l1w",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "kgljcb1wsv15",
+   "name": "Collaborative solutions || Trusted Exchange",
+   "status": "partial_outage",
+   "created_at": "2025-08-13T12:58:20.323Z",
+   "updated_at": "2026-08-18T09:52:58.673Z",
+   "position": 9,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "gw3vvyn2b3bh",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "y6m90sfx24pf",
+   "name": "Cluster129",
+   "status": "partial_outage",
+   "created_at": "2025-10-13T08:27:21.159Z",
+   "updated_at": "2026-12-22T15:10:56.399Z",
+   "position": 22,
+   "description": null,
+   "showcase": false,
+   "start_date": "2025-10-13",
+   "group_id": "2fkfhxvh1l1w",
+   "page_id": "gw3vvyn2b3bh",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "q7xjtpk6vpbt",
+   "name": "Web Hosting || Datacenter BHS",
+   "status": "partial_outage",
+   "created_at": "2021-06-30T12:21:36.298Z",
+   "updated_at": "2026-08-21T14:08:11.599Z",
+   "position": 27,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "gw3vvyn2b3bh",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "2fkfhxvh1l1w",
+   "name": "Web Hosting || Datacenter GRA",
+   "status": "partial_outage",
+   "created_at": "2021-06-30T12:19:18.689Z",
+   "updated_at": "2026-08-21T14:08:11.613Z",
+   "position": 28,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "gw3vvyn2b3bh",
+   "group": true,
+   "only_show_if_degraded": false
+  }
+ ],
+ "incidents": [
+  {
+   "id": "69bnry1ww9m2",
+   "name": "[Global][Web Hosting] - All Clusters incident notification",
+   "status": "identified",
+   "created_at": "2026-11-24T16:41:17.562Z",
+   "updated_at": "2026-12-22T21:51:18.614Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "major",
+   "shortlink": "https://stspg.io/xn8gdsby87zk",
+   "started_at": "2026-11-24T16:41:17.507Z",
+   "page_id": "gw3vvyn2b3bh",
+   "incident_updates": [
+    {
+     "id": "crndw645nmgp",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still ongoing. Web Hosting services keep running normally on all clusters, while TLS 1.3 support is still temporarily unavailable pending the resolution of the related network incident.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.\n\nWe apologize for any inconvenience caused and appreciate your understanding.",
+     "incident_id": "69bnry1ww9m2",
+     "created_at": "2026-12-22T21:51:18.611Z",
+     "updated_at": "2026-12-22T21:51:18.611Z",
+     "display_at": "2026-12-22T21:51:18.611Z",
+     "affected_components": [
+      {
+       "code": "9nmddb02w9nq",
+       "name": "Web Hosting || Datacenter GRA - Cluster100",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "jzdbrqqy7tr0",
+       "name": "Web Hosting || Datacenter GRA - Cluster102",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "rnc02zxwjryr",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still in progress. TLS 1.3 support remains temporarily unavailable on all Web Hosting clusters, while Web Hosting services themselves keep operating normally.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.\n\nWe apologize for any inconvenience caused and appreciate your understanding.",
+     "incident_id": "69bnry1ww9m2",
+     "created_at": "2026-12-21T15:52:15.448Z",
+     "updated_at": "2026-12-21T15:52:15.448Z",
+     "display_at": "2026-12-21T15:52:15.448Z",
+     "affected_components": [
+      {
+       "code": "9nmddb02w9nq",
+       "name": "Web Hosting || Datacenter GRA - Cluster100",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "jzdbrqqy7tr0",
+       "name": "Web Hosting || Datacenter GRA - Cluster102",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "9nmddb02w9nq",
+     "name": "Cluster100",
+     "status": "partial_outage",
+     "created_at": "2024-06-19T09:26:50.690Z",
+     "updated_at": "2026-12-22T15:10:55.492Z",
+     "position": 2,
+     "description": null,
+     "showcase": false,
+     "start_date": "2024-06-19",
+     "group_id": "2fkfhxvh1l1w",
+     "page_id": "gw3vvyn2b3bh",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "mlhmgxxc60xn",
+     "name": "Cluster151",
+     "status": "partial_outage",
+     "created_at": "2026-01-19T10:34:00.242Z",
+     "updated_at": "2026-12-22T15:12:10.206Z",
+     "position": 2,
+     "description": null,
+     "showcase": true,
+     "start_date": "2026-01-19",
+     "group_id": "q7xjtpk6vpbt",
+     "page_id": "gw3vvyn2b3bh",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "jzdbrqqy7tr0",
+     "name": "Cluster102",
+     "status": "partial_outage",
+     "created_at": "2025-09-26T22:17:24.258Z",
+     "updated_at": "2026-12-22T15:10:55.537Z",
+     "position": 3,
+     "description": null,
+     "showcase": false,
+     "start_date": "2025-09-26",
+     "group_id": "2fkfhxvh1l1w",
+     "page_id": "gw3vvyn2b3bh",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "gcx9mjjfb8sq",
+   "name": "[GLOBAL][Collaborative solutions] - Mail incident notification",
+   "status": "identified",
+   "created_at": "2026-12-10T09:42:18.907Z",
+   "updated_at": "2026-12-22T21:50:48.932Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "major",
+   "shortlink": "https://stspg.io/yq0j7p4tlbc4",
+   "started_at": "2026-12-10T09:42:19.000Z",
+   "page_id": "gw3vvyn2b3bh",
+   "incident_updates": [
+    {
+     "id": "t9r4tgks94ty",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still ongoing. Our teams continue to work alongside our provider on a fix for the Outlook Web App (OWA) issues. The Print Calendar function, the display of inline images and published calendars remain affected, and the workarounds shared previously are still applicable.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.",
+     "incident_id": "gcx9mjjfb8sq",
+     "created_at": "2026-12-22T21:50:48.929Z",
+     "updated_at": "2026-12-22T21:50:48.929Z",
+     "display_at": "2026-12-22T21:50:48.929Z",
+     "affected_components": [
+      {
+       "code": "qhkmp4s3jghc",
+       "name": "Collaborative solutions || Hosted Exchange - Mailbox Access",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "cll355myg74j",
+       "name": "Collaborative solutions || Hosted Exchange - Mail Flow",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "865mc1449syl",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still in progress. Our teams keep working with our provider on a fix for the Outlook Web App (OWA) issues. The Print Calendar function, the display of inline images and published calendars are still impacted, and the workarounds communicated earlier can still be used.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.\n\n",
+     "incident_id": "gcx9mjjfb8sq",
+     "created_at": "2026-12-21T15:52:47.824Z",
+     "updated_at": "2026-12-21T15:52:47.824Z",
+     "display_at": "2026-12-21T15:52:47.824Z",
+     "affected_components": [
+      {
+       "code": "qhkmp4s3jghc",
+       "name": "Collaborative solutions || Hosted Exchange - Mailbox Access",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "cll355myg74j",
+       "name": "Collaborative solutions || Hosted Exchange - Mail Flow",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "bf9wjy3qnmvf",
+     "name": "Mailbox Access",
+     "status": "partial_outage",
+     "created_at": "2021-06-30T12:21:17.741Z",
+     "updated_at": "2026-12-10T09:42:19.003Z",
+     "position": 1,
+     "description": null,
+     "showcase": false,
+     "start_date": "2021-06-29",
+     "group_id": "3q8rmmfzg4r2",
+     "page_id": "gw3vvyn2b3bh",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "hv1v3t1b3rh0",
+     "name": "Mailbox Access",
+     "status": "partial_outage",
+     "created_at": "2025-08-13T12:58:20.351Z",
+     "updated_at": "2026-12-10T09:42:19.034Z",
+     "position": 1,
+     "description": null,
+     "showcase": false,
+     "start_date": "2025-08-13",
+     "group_id": "kgljcb1wsv15",
+     "page_id": "gw3vvyn2b3bh",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "555km9thnq5r",
+     "name": "Mail Flow",
+     "status": "partial_outage",
+     "created_at": "2021-06-30T12:21:16.475Z",
+     "updated_at": "2026-12-10T09:42:19.062Z",
+     "position": 2,
+     "description": null,
+     "showcase": false,
+     "start_date": "2021-06-29",
+     "group_id": "3q8rmmfzg4r2",
+     "page_id": "gw3vvyn2b3bh",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "45h4thklsp48",
+   "name": "[GRA][Web Hosting] - Cluster129/Filerz956 incident notification",
+   "status": "identified",
+   "created_at": "2026-12-15T17:18:57.531Z",
+   "updated_at": "2026-12-22T19:46:20.848Z",
+   "monitoring_at": "2026-12-16T00:27:16.275Z",
+   "resolved_at": null,
+   "impact": "major",
+   "shortlink": "https://stspg.io/gzkmr9hlf09t",
+   "started_at": "2026-12-15T17:18:57.521Z",
+   "page_id": "gw3vvyn2b3bh",
+   "incident_updates": [
+    {
+     "id": "lk5kclpjdh2x",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still in progress. Latency and slower page loading may still affect some websites hosted on Filerz956 of Cluster129.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.\n\nWe apologize for any inconvenience caused and appreciate your understanding.",
+     "incident_id": "45h4thklsp48",
+     "created_at": "2026-12-22T19:46:20.846Z",
+     "updated_at": "2026-12-22T19:46:20.846Z",
+     "display_at": "2026-12-22T19:46:20.846Z",
+     "affected_components": [
+      {
+       "code": "y6m90sfx24pf",
+       "name": "Web Hosting || Datacenter GRA - Cluster129",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "120cxct5mvqj",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still ongoing. Websites hosted on Filerz956 of Cluster129 may still encounter latency and longer page loading times.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.\n\nWe apologize for any inconvenience caused and appreciate your understanding.",
+     "incident_id": "45h4thklsp48",
+     "created_at": "2026-12-22T01:31:42.540Z",
+     "updated_at": "2026-12-22T01:31:42.540Z",
+     "display_at": "2026-12-22T01:31:42.540Z",
+     "affected_components": [
+      {
+       "code": "y6m90sfx24pf",
+       "name": "Web Hosting || Datacenter GRA - Cluster129",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "y6m90sfx24pf",
+     "name": "Cluster129",
+     "status": "partial_outage",
+     "created_at": "2025-10-13T08:27:21.159Z",
+     "updated_at": "2026-12-22T15:10:56.399Z",
+     "position": 22,
+     "description": null,
+     "showcase": false,
+     "start_date": "2025-10-13",
+     "group_id": "2fkfhxvh1l1w",
+     "page_id": "gw3vvyn2b3bh",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  }
+ ],
+ "scheduled_maintenances": [],
+ "status": {
+  "indicator": "minor",
+  "description": "Minor Service Outage"
+ }
+}

@@ -1,0 +1,322 @@
+{
+ "page": {
+  "id": "s2kbtscly3pj",
+  "name": "Scaleway",
+  "url": "https://status.scaleway.com",
+  "time_zone": "Europe/Paris",
+  "updated_at": "2026-12-23T02:04:27.409+01:00"
+ },
+ "components": [
+  {
+   "id": "sxqr03dkpsvx",
+   "name": "Dedibox",
+   "status": "operational",
+   "created_at": "2020-10-05T11:37:56.192+02:00",
+   "updated_at": "2026-12-07T10:14:01.461+01:00",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2020-10-05",
+   "group_id": "1xjctc2lk0l0",
+   "page_id": "s2kbtscly3pj",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "g2df95zs7qqr",
+   "name": "Account",
+   "status": "operational",
+   "created_at": "2020-10-05T11:41:33.382+02:00",
+   "updated_at": "2026-07-16T08:58:21.913+02:00",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2020-10-05",
+   "group_id": "54m38lrfs82z",
+   "page_id": "s2kbtscly3pj",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "54m38lrfs82z",
+   "name": "Elements - Products",
+   "status": "degraded_performance",
+   "created_at": "2024-11-07T10:26:22.957+01:00",
+   "updated_at": "2024-12-12T14:37:14.021+01:00",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "s2kbtscly3pj",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "std7jkbx6525",
+   "name": "Hosting",
+   "status": "operational",
+   "created_at": "2020-10-05T11:38:07.595+02:00",
+   "updated_at": "2026-12-19T13:49:11.925+01:00",
+   "position": 2,
+   "description": null,
+   "showcase": false,
+   "start_date": "2020-10-05",
+   "group_id": "1xjctc2lk0l0",
+   "page_id": "s2kbtscly3pj",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "1xjctc2lk0l0",
+   "name": "Dedibox - Products",
+   "status": "partial_outage",
+   "created_at": "2020-10-05T11:37:56.181+02:00",
+   "updated_at": "2025-12-11T10:03:37.571+01:00",
+   "position": 3,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "s2kbtscly3pj",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "dm16qyb8444h",
+   "name": "SAN",
+   "status": "degraded_performance",
+   "created_at": "2020-10-05T11:38:17.712+02:00",
+   "updated_at": "2026-12-22T18:05:32.783+01:00",
+   "position": 3,
+   "description": null,
+   "showcase": false,
+   "start_date": "2020-10-05",
+   "group_id": "1xjctc2lk0l0",
+   "page_id": "s2kbtscly3pj",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "vtwqflzktb07",
+   "name": "Jobs",
+   "status": "degraded_performance",
+   "created_at": "2024-04-30T12:14:00.618+02:00",
+   "updated_at": "2026-12-18T11:34:11.163+01:00",
+   "position": 23,
+   "description": null,
+   "showcase": false,
+   "start_date": "2024-04-30",
+   "group_id": "54m38lrfs82z",
+   "page_id": "s2kbtscly3pj",
+   "group": false,
+   "only_show_if_degraded": false
+  }
+ ],
+ "incidents": [
+  {
+   "id": "l4cm5cjcv6tl",
+   "name": "[DEDIBOX RPN-SAN] RPN-SAN Storage san-hdd-9 is down",
+   "status": "investigating",
+   "created_at": "2026-12-22T18:05:32.731+01:00",
+   "updated_at": "2026-12-22T18:05:32.849+01:00",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "minor",
+   "shortlink": "https://stspg.io/fj13h1nfrv9b",
+   "started_at": "2026-12-22T18:05:32.718+01:00",
+   "page_id": "s2kbtscly3pj",
+   "incident_updates": [
+    {
+     "id": "ymbwnxgxnfmx",
+     "status": "investigating",
+     "body": "RPN-SAN Storage san-hdd-9 is down, we are investigating",
+     "incident_id": "l4cm5cjcv6tl",
+     "created_at": "2026-12-22T18:05:32.845+01:00",
+     "updated_at": "2026-12-22T18:05:32.845+01:00",
+     "display_at": "2026-12-22T18:05:32.845+01:00",
+     "affected_components": [
+      {
+       "code": "dm16qyb8444h",
+       "name": "Dedibox - Products - SAN",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "dm16qyb8444h",
+     "name": "SAN",
+     "status": "degraded_performance",
+     "created_at": "2020-10-05T11:38:17.712+02:00",
+     "updated_at": "2026-12-22T18:05:32.783+01:00",
+     "position": 3,
+     "description": null,
+     "showcase": false,
+     "start_date": "2020-10-05",
+     "group_id": "1xjctc2lk0l0",
+     "page_id": "s2kbtscly3pj",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "8p828hs04hry",
+   "name": "[SERVERLESS-JOBS] [FR-PAR] triggers/schedules execution can be delayed",
+   "status": "identified",
+   "created_at": "2026-12-18T11:34:11.112+01:00",
+   "updated_at": "2026-12-22T08:58:51.728+01:00",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "minor",
+   "shortlink": "https://stspg.io/4k88y4t51cdv",
+   "started_at": "2026-12-18T11:34:11.101+01:00",
+   "page_id": "s2kbtscly3pj",
+   "incident_updates": [
+    {
+     "id": "8vfk02m83m8r",
+     "status": "identified",
+     "body": "We have identified an issue affecting the Serverless Jobs platform due to high system load. As a result, some job runs may remain stuck in the validated or initialized state and fail to progress to execution.\n\nWe are actively investigating the issue and working on a fix. We apologize for the inconvenience and will provide further updates as soon as more information becomes available.",
+     "incident_id": "8p828hs04hry",
+     "created_at": "2026-12-22T08:58:51.725+01:00",
+     "updated_at": "2026-12-22T08:58:51.725+01:00",
+     "display_at": "2026-12-22T08:58:51.725+01:00",
+     "affected_components": [
+      {
+       "code": "vtwqflzktb07",
+       "name": "Elements - Products - Jobs",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "9vw813ct54x7",
+     "status": "investigating",
+     "body": "We have identified an issue that may cause delays in the execution of some triggers and scheduled tasks.\n\nWe are actively working on a fix to restore normal execution times. We will keep you informed and provide an update as soon as we have more information.\n\nWe apologise for any inconvenience this may cause and appreciate your understanding.",
+     "incident_id": "8p828hs04hry",
+     "created_at": "2026-12-18T11:34:11.223+01:00",
+     "updated_at": "2026-12-18T11:34:11.223+01:00",
+     "display_at": "2026-12-18T11:34:11.223+01:00",
+     "affected_components": [
+      {
+       "code": "vtwqflzktb07",
+       "name": "Elements - Products - Jobs",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "vtwqflzktb07",
+     "name": "Jobs",
+     "status": "degraded_performance",
+     "created_at": "2024-04-30T12:14:00.618+02:00",
+     "updated_at": "2026-12-18T11:34:11.163+01:00",
+     "position": 23,
+     "description": null,
+     "showcase": false,
+     "start_date": "2024-04-30",
+     "group_id": "54m38lrfs82z",
+     "page_id": "s2kbtscly3pj",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "ljwq587vj32v",
+   "name": "[WEBHOSTING] - FTP connection KO",
+   "status": "monitoring",
+   "created_at": "2026-12-19T12:21:18.278+01:00",
+   "updated_at": "2026-12-19T13:49:11.995+01:00",
+   "monitoring_at": "2026-12-19T13:49:11.971+01:00",
+   "resolved_at": null,
+   "impact": "minor",
+   "shortlink": "https://stspg.io/39fvf1nngmgn",
+   "started_at": "2026-12-19T12:21:18.251+01:00",
+   "page_id": "s2kbtscly3pj",
+   "incident_updates": [
+    {
+     "id": "dyzc6czfkhqc",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "ljwq587vj32v",
+     "created_at": "2026-12-19T13:49:11.971+01:00",
+     "updated_at": "2026-12-19T13:49:11.971+01:00",
+     "display_at": "2026-12-19T13:49:11.971+01:00",
+     "affected_components": [
+      {
+       "code": "std7jkbx6525",
+       "name": "Dedibox - Products - Hosting",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "7cg27qgvsnzq",
+     "status": "investigating",
+     "body": "We are currently experiencing issues with FTP connections from the host.\n\nOur team is currently investigating the situation, we will provide further updates as soon as more information becomes available.",
+     "incident_id": "ljwq587vj32v",
+     "created_at": "2026-12-19T12:21:18.351+01:00",
+     "updated_at": "2026-12-19T12:21:18.351+01:00",
+     "display_at": "2026-12-19T12:21:18.351+01:00",
+     "affected_components": [
+      {
+       "code": "std7jkbx6525",
+       "name": "Dedibox - Products - Hosting",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "std7jkbx6525",
+     "name": "Hosting",
+     "status": "operational",
+     "created_at": "2020-10-05T11:38:07.595+02:00",
+     "updated_at": "2026-12-19T13:49:11.925+01:00",
+     "position": 2,
+     "description": null,
+     "showcase": false,
+     "start_date": "2020-10-05",
+     "group_id": "1xjctc2lk0l0",
+     "page_id": "s2kbtscly3pj",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  }
+ ],
+ "scheduled_maintenances": [],
+ "status": {
+  "indicator": "minor",
+  "description": "Minor Service Outage"
+ }
+}

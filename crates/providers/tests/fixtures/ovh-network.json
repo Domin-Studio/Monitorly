@@ -1,0 +1,363 @@
+{
+ "page": {
+  "id": "r3y8hrtg97vy",
+  "name": "Network & Infrastructure",
+  "url": "https://network.status-ovhcloud.com",
+  "time_zone": "Etc/UTC",
+  "updated_at": "2026-12-23T01:04:29.232Z"
+ },
+ "components": [
+  {
+   "id": "22t7pf7c6ky1",
+   "name": "LIM1",
+   "status": "operational",
+   "created_at": "2021-11-10T14:19:53.034Z",
+   "updated_at": "2026-10-01T12:45:48.950Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-11-10",
+   "group_id": "vmrgldv3x56g",
+   "page_id": "r3y8hrtg97vy",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "2k7jxkf0w8f4",
+   "name": "SBG1",
+   "status": "operational",
+   "created_at": "2021-11-10T14:20:00.223Z",
+   "updated_at": "2026-09-09T12:44:51.276Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-11-10",
+   "group_id": "vhfy3slw3nj2",
+   "page_id": "r3y8hrtg97vy",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "66ctp89pwlcd",
+   "name": "GRA1",
+   "status": "operational",
+   "created_at": "2021-11-10T14:20:37.816Z",
+   "updated_at": "2026-10-20T16:50:16.499Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-11-10",
+   "group_id": "cxhdwyc4lvgf",
+   "page_id": "r3y8hrtg97vy",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "mlw1x23q8nrt",
+   "name": "GRA3",
+   "status": "operational",
+   "created_at": "2021-11-10T14:20:39.377Z",
+   "updated_at": "2026-12-18T15:15:23.850Z",
+   "position": 3,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-11-10",
+   "group_id": "cxhdwyc4lvgf",
+   "page_id": "r3y8hrtg97vy",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "cxhdwyc4lvgf",
+   "name": "Infrastructure || GRA",
+   "status": "operational",
+   "created_at": "2021-11-10T14:20:40.180Z",
+   "updated_at": "2024-11-13T16:53:55.704Z",
+   "position": 6,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "r3y8hrtg97vy",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "zllgrccdn4nk",
+   "name": "Infrastructure || RBX",
+   "status": "operational",
+   "created_at": "2021-11-10T14:20:21.603Z",
+   "updated_at": "2024-11-13T16:53:55.726Z",
+   "position": 8,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "r3y8hrtg97vy",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "09f41qrzqycc",
+   "name": "Network Services || OVHcloud Load Balancer",
+   "status": "degraded_performance",
+   "created_at": "2021-11-10T14:20:50.064Z",
+   "updated_at": "2026-12-07T15:35:44.100Z",
+   "position": 19,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-11-10",
+   "group_id": null,
+   "page_id": "r3y8hrtg97vy",
+   "group": false,
+   "only_show_if_degraded": false
+  }
+ ],
+ "incidents": [
+  {
+   "id": "zhfcnt3zb98k",
+   "name": "[Global][Network Services] - OVHcloud Load Balancer incident notification",
+   "status": "identified",
+   "created_at": "2026-11-24T15:56:06.860Z",
+   "updated_at": "2026-12-22T19:47:11.747Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "minor",
+   "shortlink": "https://stspg.io/0qpgqv19drfk",
+   "started_at": "2026-11-24T15:56:06.852Z",
+   "page_id": "r3y8hrtg97vy",
+   "incident_updates": [
+    {
+     "id": "ytnb1jn0mq87",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still in progress. TLS 1.3 support remains temporarily disabled on the OVHcloud Load Balancer service, while all other features continue to work normally.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.\n\nWe apologize for any inconvenience caused and appreciate your understanding.",
+     "incident_id": "zhfcnt3zb98k",
+     "created_at": "2026-12-22T19:47:11.744Z",
+     "updated_at": "2026-12-22T19:47:11.744Z",
+     "display_at": "2026-12-22T19:47:11.744Z",
+     "affected_components": [
+      {
+       "code": "09f41qrzqycc",
+       "name": "Network Services || OVHcloud Load Balancer",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "03dzy12m4b1x",
+     "status": "identified",
+     "body": "Please find an update of this incident below :\n\n<b>Update :</b> The incident is still ongoing. TLS 1.3 support has not yet been re-enabled on the OVHcloud Load Balancer service, while all other features of the service keep working normally.\n<b>Ongoing Actions :</b> Our teams are mobilised to restore service as quickly as possible.\n\nWe will keep you updated on the progress and resolution.\n\nWe apologize for any inconvenience caused and appreciate your understanding.",
+     "incident_id": "zhfcnt3zb98k",
+     "created_at": "2026-12-21T17:53:56.483Z",
+     "updated_at": "2026-12-21T17:53:56.483Z",
+     "display_at": "2026-12-21T17:53:56.483Z",
+     "affected_components": [
+      {
+       "code": "09f41qrzqycc",
+       "name": "Network Services || OVHcloud Load Balancer",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "09f41qrzqycc",
+     "name": "Network Services || OVHcloud Load Balancer",
+     "status": "degraded_performance",
+     "created_at": "2021-11-10T14:20:50.064Z",
+     "updated_at": "2026-12-07T15:35:44.100Z",
+     "position": 19,
+     "description": null,
+     "showcase": false,
+     "start_date": "2021-11-10",
+     "group_id": null,
+     "page_id": "r3y8hrtg97vy",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  }
+ ],
+ "scheduled_maintenances": [
+  {
+   "id": "tlwrg4x4qz5m",
+   "name": "[RBX8][Datacenter Infrastructure] - Multiple maintenance operations notification",
+   "status": "scheduled",
+   "created_at": "2026-12-10T17:00:09.655Z",
+   "updated_at": "2026-12-10T17:00:09.776Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/9zg1wzm7bxcq",
+   "started_at": "2026-12-10T17:00:09.638Z",
+   "page_id": "r3y8hrtg97vy",
+   "incident_updates": [
+    {
+     "id": "k96vf5rp8ly0",
+     "status": "scheduled",
+     "body": "<p>As part of our continuous improvement plan, we will be carrying out a maintenance on our datacenter infrastructure.</p><br /><p><strong>Start time:</strong> 04/01/2027 07:00 UTC<br /><strong>End time:</strong> 04/01/2027 16:00 UTC<br /></p><br /><p>List of concerned equipment:</p><ul><li> - R821R08</li><li> - R808R14</li><li> - R805L05</li></ul><br /><p><strong>Service impact:</strong> During this maintenance, the datacenter infrastructure's efficiency may be temporarily reduced for some serv",
+     "incident_id": "tlwrg4x4qz5m",
+     "created_at": "2026-12-10T17:00:09.772Z",
+     "updated_at": "2026-12-10T17:00:09.772Z",
+     "display_at": "2026-12-10T17:00:09.772Z",
+     "affected_components": [],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "zllgrccdn4nk",
+     "name": "Infrastructure || RBX",
+     "status": "operational",
+     "created_at": "2021-11-10T14:20:21.603Z",
+     "updated_at": "2024-11-13T16:53:55.726Z",
+     "position": 8,
+     "description": null,
+     "showcase": false,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "r3y8hrtg97vy",
+     "group": true,
+     "only_show_if_degraded": false,
+     "components": [
+      "f4dnnwz43vr4",
+      "p5jg5r8hjzk6",
+      "gmpjyy3kgdlv",
+      "ztt6jttbfmcr",
+      "n3bn7csv5k3k",
+      "5rlwxw2f24qh",
+      "02w2qqv00ll9",
+      "lpwtkmwp5rr2",
+      "5lwgvzg6t603"
+     ]
+    }
+   ],
+   "scheduled_for": "2027-01-04T07:00:00.000Z",
+   "scheduled_until": "2027-01-04T16:00:00.000Z"
+  },
+  {
+   "id": "t4qdkrjwcsrs",
+   "name": "[GRA3][Infrastructure] - Rack GRA0320A03B maintenance notification",
+   "status": "scheduled",
+   "created_at": "2026-11-18T21:08:24.263Z",
+   "updated_at": "2026-11-18T21:08:24.373Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/8djznf2by4fd",
+   "started_at": "2026-11-18T21:08:24.250Z",
+   "page_id": "r3y8hrtg97vy",
+   "incident_updates": [
+    {
+     "id": "1vqg4kyr1t45",
+     "status": "scheduled",
+     "body": "As part of our continuous improvement plan, we will be carrying out maintenance on our electrical infrastructure.\n\n<b>Start time :</b> 04/01/2027 07:00 UTC\n<b>End time :</b> 04/01/2027 15:30 UTC\n<b>Service impact :</b> During the maintenance window, the servers in the specified rack will be gracefully shut down to allow the maintenance activities to be performed safely. As a result, the services hosted on these servers will be unavailable before being restored once the maintenance is complete.\n<",
+     "incident_id": "t4qdkrjwcsrs",
+     "created_at": "2026-11-18T21:08:24.368Z",
+     "updated_at": "2026-11-18T21:08:24.368Z",
+     "display_at": "2026-11-18T21:08:24.368Z",
+     "affected_components": [
+      {
+       "code": "mlw1x23q8nrt",
+       "name": "Infrastructure || GRA - GRA3",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "mlw1x23q8nrt",
+     "name": "GRA3",
+     "status": "operational",
+     "created_at": "2021-11-10T14:20:39.377Z",
+     "updated_at": "2026-12-18T15:15:23.850Z",
+     "position": 3,
+     "description": null,
+     "showcase": false,
+     "start_date": "2021-11-10",
+     "group_id": "cxhdwyc4lvgf",
+     "page_id": "r3y8hrtg97vy",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2027-01-04T07:00:00.000Z",
+   "scheduled_until": "2027-01-04T15:30:00.000Z"
+  },
+  {
+   "id": "9vt3tl0wrxdb",
+   "name": "[GRA1][Infrastructure] - Rack G127A01 maintenance notification",
+   "status": "scheduled",
+   "created_at": "2026-12-16T14:44:42.011Z",
+   "updated_at": "2026-12-16T14:44:42.160Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/gn31022gnjs6",
+   "started_at": "2026-12-16T14:44:41.998Z",
+   "page_id": "r3y8hrtg97vy",
+   "incident_updates": [
+    {
+     "id": "zym4wwmp6crt",
+     "status": "scheduled",
+     "body": "As part of our continuous improvement plan, we will be carrying out maintenance on our electrical infrastructure.\n\n<b>Start time :</b> 04/01/2027 07:00 UTC\n<b>End time :</b> 04/01/2027 08:00 UTC\n\n<b>Service impact :</b> No service impact is expected during the maintenance window.\nOur teams will closely monitor the maintenance activities to ensure service continuity.\n\n<b>Service improvement :</b> As part of our continuous improvement policy, we will be switching the power supply of the network eq",
+     "incident_id": "9vt3tl0wrxdb",
+     "created_at": "2026-12-16T14:44:42.156Z",
+     "updated_at": "2026-12-16T14:44:42.156Z",
+     "display_at": "2026-12-16T14:44:42.156Z",
+     "affected_components": [
+      {
+       "code": "66ctp89pwlcd",
+       "name": "Infrastructure || GRA - GRA1",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "66ctp89pwlcd",
+     "name": "GRA1",
+     "status": "operational",
+     "created_at": "2021-11-10T14:20:37.816Z",
+     "updated_at": "2026-10-20T16:50:16.499Z",
+     "position": 1,
+     "description": null,
+     "showcase": false,
+     "start_date": "2021-11-10",
+     "group_id": "cxhdwyc4lvgf",
+     "page_id": "r3y8hrtg97vy",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2027-01-04T07:00:00.000Z",
+   "scheduled_until": "2027-01-04T08:00:00.000Z"
+  }
+ ],
+ "status": {
+  "indicator": "minor",
+  "description": "Partially Degraded Service"
+ }
+}

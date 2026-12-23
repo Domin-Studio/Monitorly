@@ -1,0 +1,296 @@
+{
+ "page": {
+  "id": "8dn0wstr1chc",
+  "name": "Linode",
+  "url": "https://status.linode.com",
+  "time_zone": "Etc/UTC",
+  "updated_at": "2026-12-23T01:04:11.271Z"
+ },
+ "components": [
+  {
+   "id": "v8zpnn61fcdm",
+   "name": "US-East (Newark)",
+   "status": "operational",
+   "created_at": "2014-03-13T15:47:50.476Z",
+   "updated_at": "2026-11-25T18:49:43.313Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": "kb0cf2d0rryb",
+   "page_id": "8dn0wstr1chc",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "qx710vq78w73",
+   "name": "Linode.com",
+   "status": "operational",
+   "created_at": "2018-09-12T17:50:34.088Z",
+   "updated_at": "2026-11-05T17:23:16.094Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "8dn0wstr1chc",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "61mfhwczrxzt",
+   "name": "Cloud Manager and API",
+   "status": "operational",
+   "created_at": "2014-03-13T15:38:54.572Z",
+   "updated_at": "2026-11-17T22:39:52.369Z",
+   "position": 2,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "8dn0wstr1chc",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "m5wrr6m00mvh",
+   "name": "Block Storage",
+   "status": "operational",
+   "created_at": "2018-09-12T17:54:53.576Z",
+   "updated_at": "2026-05-15T10:32:33.145Z",
+   "position": 8,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "8dn0wstr1chc",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "2hcqzsvbw280",
+   "name": "BR-GRU (São Paulo) Block Storage",
+   "status": "operational",
+   "created_at": "2025-04-09T19:40:07.428Z",
+   "updated_at": "2025-12-08T09:00:22.165Z",
+   "position": 19,
+   "description": null,
+   "showcase": false,
+   "start_date": "2025-04-09",
+   "group_id": "m5wrr6m00mvh",
+   "page_id": "8dn0wstr1chc",
+   "group": false,
+   "only_show_if_degraded": false
+  }
+ ],
+ "incidents": [
+  {
+   "id": "d5ksyyk5x9w5",
+   "name": "Service Issue - Block Storage (BR-GRU)",
+   "status": "monitoring",
+   "created_at": "2026-10-28T20:17:01.527Z",
+   "updated_at": "2026-10-28T20:18:36.316Z",
+   "monitoring_at": "2026-10-28T20:18:35.420Z",
+   "resolved_at": null,
+   "impact": "none",
+   "shortlink": "https://stspg.io/kwfn0ylk0rpt",
+   "started_at": "2026-10-28T20:17:01.515Z",
+   "page_id": "8dn0wstr1chc",
+   "incident_updates": [
+    {
+     "id": "c6gjy44zm9n6",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "d5ksyyk5x9w5",
+     "created_at": "2026-10-28T20:18:35.420Z",
+     "updated_at": "2026-10-28T20:18:36.308Z",
+     "display_at": "2026-10-28T20:18:35.420Z",
+     "affected_components": [
+      {
+       "code": "2hcqzsvbw280",
+       "name": "Block Storage - BR-GRU (São Paulo) Block Storage",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": 2115538744539570467
+    },
+    {
+     "id": "kvtxxbj8vvcm",
+     "status": "investigating",
+     "body": "Our team is investigating an issue affecting the Block Storage service in our BR-GRU (São Paulo) data center. During this time, Block Storage volume creation, deletion and cloning may fail. We will share additional updates as we have more information.",
+     "incident_id": "d5ksyyk5x9w5",
+     "created_at": "2026-10-28T20:17:01.597Z",
+     "updated_at": "2026-10-28T20:17:02.676Z",
+     "display_at": "2026-10-28T20:17:01.597Z",
+     "affected_components": [
+      {
+       "code": "2hcqzsvbw280",
+       "name": "Block Storage - BR-GRU (São Paulo) Block Storage",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": 2115538351738814645
+    }
+   ],
+   "components": [
+    {
+     "id": "2hcqzsvbw280",
+     "name": "BR-GRU (São Paulo) Block Storage",
+     "status": "operational",
+     "created_at": "2025-04-09T19:40:07.428Z",
+     "updated_at": "2025-12-08T09:00:22.165Z",
+     "position": 19,
+     "description": null,
+     "showcase": false,
+     "start_date": "2025-04-09",
+     "group_id": "m5wrr6m00mvh",
+     "page_id": "8dn0wstr1chc",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  }
+ ],
+ "scheduled_maintenances": [
+  {
+   "id": "mygkr0j9rv4d",
+   "name": "Scheduled Maintenance for Linode Cloud Manager, API",
+   "status": "scheduled",
+   "created_at": "2026-12-04T15:08:50.143Z",
+   "updated_at": "2026-12-04T15:11:59.713Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/6mf6ysxnzk15",
+   "started_at": "2026-12-04T15:08:50.135Z",
+   "page_id": "8dn0wstr1chc",
+   "incident_updates": [
+    {
+     "id": "6rls1bhjp9z4",
+     "status": "scheduled",
+     "body": "The Linode Cloud Manager and API will undergo scheduled maintenance between 00:30 UTC and 03:30 UTC on January 4, 2027. During this window, running Linodes and related services will not be disrupted.\n\nPlease ensure that you complete critical or important jobs in the Cloud Manager or API before the maintenance window. We will update this status page once this event is complete and Linode customers have full access to all Linode services.\n\nCustomers who need assistance from Linode Support during t",
+     "incident_id": "mygkr0j9rv4d",
+     "created_at": "2026-12-04T15:08:50.257Z",
+     "updated_at": "2026-12-04T15:11:59.707Z",
+     "display_at": "2026-12-04T15:08:50.257Z",
+     "affected_components": [
+      {
+       "code": "61mfhwczrxzt",
+       "name": "Cloud Manager and API",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "qx710vq78w73",
+       "name": "Linode.com",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": 2128869142573064633
+    }
+   ],
+   "components": [
+    {
+     "id": "qx710vq78w73",
+     "name": "Linode.com",
+     "status": "operational",
+     "created_at": "2018-09-12T17:50:34.088Z",
+     "updated_at": "2026-11-05T17:23:16.094Z",
+     "position": 1,
+     "description": null,
+     "showcase": false,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "8dn0wstr1chc",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "61mfhwczrxzt",
+     "name": "Cloud Manager and API",
+     "status": "operational",
+     "created_at": "2014-03-13T15:38:54.572Z",
+     "updated_at": "2026-11-17T22:39:52.369Z",
+     "position": 2,
+     "description": null,
+     "showcase": false,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "8dn0wstr1chc",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2027-01-04T00:30:00.000Z",
+   "scheduled_until": "2027-01-04T03:30:00.000Z"
+  },
+  {
+   "id": "shmf7srg288p",
+   "name": "Scheduled Maintenance for Linode Cloud Manager, API, CLI",
+   "status": "scheduled",
+   "created_at": "2026-11-12T19:02:44.628Z",
+   "updated_at": "2026-12-04T13:18:26.016Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/s6p0wrsy8wsh",
+   "started_at": "2026-11-12T19:02:44.620Z",
+   "page_id": "8dn0wstr1chc",
+   "incident_updates": [
+    {
+     "id": "cznw31z7wc7d",
+     "status": "scheduled",
+     "body": "The Linode Cloud Manager, API, and CLI will be offline for scheduled maintenance between 05:00 UTC and 06:30 UTC on January 6th, 2027. During this window, running Linodes and related services will not be disrupted, but account management access and Support tickets will be unavailable.\n\nPlease ensure that you complete critical or important jobs in the Cloud Manager or API before the maintenance window. We will update this status page once this event is complete and Linode customers have full acce",
+     "incident_id": "shmf7srg288p",
+     "created_at": "2026-11-12T19:02:44.727Z",
+     "updated_at": "2026-12-04T13:17:47.161Z",
+     "display_at": "2026-11-12T19:02:44.727Z",
+     "affected_components": [
+      {
+       "code": "61mfhwczrxzt",
+       "name": "Cloud Manager and API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": 2120955474338328582
+    }
+   ],
+   "components": [
+    {
+     "id": "61mfhwczrxzt",
+     "name": "Cloud Manager and API",
+     "status": "operational",
+     "created_at": "2014-03-13T15:38:54.572Z",
+     "updated_at": "2026-11-17T22:39:52.369Z",
+     "position": 2,
+     "description": null,
+     "showcase": false,
+     "start_date": null,
+     "group_id": null,
+     "page_id": "8dn0wstr1chc",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2027-01-06T05:00:00.000Z",
+   "scheduled_until": "2027-01-06T06:30:00.000Z"
+  }
+ ],
+ "status": {
+  "indicator": "none",
+  "description": "All Systems Operational"
+ }
+}

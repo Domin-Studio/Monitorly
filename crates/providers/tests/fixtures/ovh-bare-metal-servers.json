@@ -1,0 +1,186 @@
+{
+ "page": {
+  "id": "1qzzx4z9jvmv",
+  "name": "Bare Metal Cloud",
+  "url": "https://bare-metal-servers.status-ovhcloud.com",
+  "time_zone": "Etc/UTC",
+  "updated_at": "2026-12-23T01:04:29.178Z"
+ },
+ "components": [
+  {
+   "id": "7fb9d18j4s12",
+   "name": "BHS",
+   "status": "operational",
+   "created_at": "2021-07-09T07:31:36.480Z",
+   "updated_at": "2026-11-15T07:25:18.987Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-07-09",
+   "group_id": "40xgq25nqllh",
+   "page_id": "1qzzx4z9jvmv",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "q4mpybxj54hc",
+   "name": "GRA",
+   "status": "operational",
+   "created_at": "2021-07-09T07:31:44.421Z",
+   "updated_at": "2022-07-06T10:23:51.991Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-07-09",
+   "group_id": "m9v9yn8htxh2",
+   "page_id": "1qzzx4z9jvmv",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "vp6404b62nhf",
+   "name": "Dedicated Servers || Network",
+   "status": "operational",
+   "created_at": "2021-07-09T07:34:59.699Z",
+   "updated_at": "2021-07-09T07:37:07.926Z",
+   "position": 5,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "1qzzx4z9jvmv",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "r7966tc9cpb9",
+   "name": "RBX",
+   "status": "operational",
+   "created_at": "2021-07-09T07:34:52.401Z",
+   "updated_at": "2026-12-21T15:12:25.053Z",
+   "position": 8,
+   "description": null,
+   "showcase": false,
+   "start_date": "2021-07-09",
+   "group_id": "vp6404b62nhf",
+   "page_id": "1qzzx4z9jvmv",
+   "group": false,
+   "only_show_if_degraded": false
+  }
+ ],
+ "incidents": [],
+ "scheduled_maintenances": [
+  {
+   "id": "83kgfwpr0k1d",
+   "name": "[RBX8][Network] - Rack R804R15 maintenance notification",
+   "status": "scheduled",
+   "created_at": "2026-11-24T23:25:31.820Z",
+   "updated_at": "2026-11-26T02:06:45.357Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/qv4kjslw01l1",
+   "started_at": "2026-11-24T23:25:31.808Z",
+   "page_id": "1qzzx4z9jvmv",
+   "incident_updates": [
+    {
+     "id": "4xydztls56sd",
+     "status": "scheduled",
+     "body": "As part of our continuous improvement plan, we will be carrying out maintenance on our network infrastructure.\n\n<b>Start time :</b> 28/12/2026 03:00 UTC\n<b>End time :</b> 28/12/2026 03:30 UTC\n\n<b>Service impact :</b> During the maintenance window, the private network (vRack) of the servers hosted in this rack will be unavailable. The public network will not be impacted. Services relying on the private network will be interrupted for the duration of the maintenance, then restored once the mainten",
+     "incident_id": "83kgfwpr0k1d",
+     "created_at": "2026-11-24T23:25:31.938Z",
+     "updated_at": "2026-11-24T23:25:31.938Z",
+     "display_at": "2026-11-24T23:25:31.938Z",
+     "affected_components": [
+      {
+       "code": "r7966tc9cpb9",
+       "name": "Dedicated Servers || Network - RBX",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "r7966tc9cpb9",
+     "name": "RBX",
+     "status": "operational",
+     "created_at": "2021-07-09T07:34:52.401Z",
+     "updated_at": "2026-12-21T15:12:25.053Z",
+     "position": 8,
+     "description": null,
+     "showcase": false,
+     "start_date": "2021-07-09",
+     "group_id": "vp6404b62nhf",
+     "page_id": "1qzzx4z9jvmv",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2026-12-28T03:00:00.000Z",
+   "scheduled_until": "2026-12-28T03:30:00.000Z"
+  },
+  {
+   "id": "vvxy136ptx54",
+   "name": "[RBX4][Dedicated Servers] - Rack 54B16 maintenance notification",
+   "status": "scheduled",
+   "created_at": "2026-12-04T10:38:16.886Z",
+   "updated_at": "2026-12-04T10:38:16.988Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/fntmf7s1nb3x",
+   "started_at": "2026-12-04T10:38:16.876Z",
+   "page_id": "1qzzx4z9jvmv",
+   "incident_updates": [
+    {
+     "id": "9v3rtkw6p97b",
+     "status": "scheduled",
+     "body": "As part of our continuous improvement plan, we will be carrying out maintenance on our network infrastructure.\n\n<b>Start time :</b> 04/01/2027 01:00 UTC\n<b>End time :</b> 04/01/2027 02:00 UTC\n\n<b>Service impact :</b> During the maintenance window, the private network (vRack) of the servers hosted in this rack will be unavailable. The public network will not be impacted. Services relying on the private network will be interrupted for the duration of the maintenance, then restored once the mainten",
+     "incident_id": "vvxy136ptx54",
+     "created_at": "2026-12-04T10:38:16.985Z",
+     "updated_at": "2026-12-04T10:38:16.985Z",
+     "display_at": "2026-12-04T10:38:16.985Z",
+     "affected_components": [
+      {
+       "code": "r7966tc9cpb9",
+       "name": "Dedicated Servers || Network - RBX",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "r7966tc9cpb9",
+     "name": "RBX",
+     "status": "operational",
+     "created_at": "2021-07-09T07:34:52.401Z",
+     "updated_at": "2026-12-21T15:12:25.053Z",
+     "position": 8,
+     "description": null,
+     "showcase": false,
+     "start_date": "2021-07-09",
+     "group_id": "vp6404b62nhf",
+     "page_id": "1qzzx4z9jvmv",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2027-01-04T01:00:00.000Z",
+   "scheduled_until": "2027-01-04T02:00:00.000Z"
+  }
+ ],
+ "status": {
+  "indicator": "none",
+  "description": "All Systems Operational"
+ }
+}

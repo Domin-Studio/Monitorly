@@ -1,0 +1,77 @@
+{
+ "page": {
+  "id": "01KJZVWMNKKQM1MY9H5QWY34VG",
+  "name": "Supabase",
+  "url": "https://status.supabase.com/",
+  "updated_at": "2026-12-21T16:53:48Z"
+ },
+ "status": {
+  "description": "All Systems Operational",
+  "indicator": "none"
+ },
+ "components": [
+  {
+   "id": "01KJZVWMNKVZ4ESY3EZ8SXDRE5",
+   "name": "Auth",
+   "status": "operational",
+   "created_at": "2026-03-05T20:44:07Z",
+   "updated_at": "2026-11-24T00:49:59Z",
+   "position": 0,
+   "description": "Authenticate and authorize users",
+   "page_id": "01KJZVWMNKKQM1MY9H5QWY34VG"
+  },
+  {
+   "id": "01M32S9NWP4FGC1WAG8ZMXKVEN",
+   "name": "Billing & Payments",
+   "status": "operational",
+   "created_at": "2026-09-21T20:07:41Z",
+   "updated_at": "2026-11-24T00:49:59Z",
+   "position": 1,
+   "page_id": "01KJZVWMNKKQM1MY9H5QWY34VG"
+  }
+ ],
+ "scheduled_maintenances": [
+  {
+   "id": "01MACRC2MCWBJYEAXSTP419BAB",
+   "name": "Scheduled Maintenance for Shared Pooler in eu-west-2",
+   "status": "scheduled",
+   "created_at": "2026-12-21T16:53:48Z",
+   "updated_at": "2026-12-21T16:53:48Z",
+   "impact": "maintenance",
+   "page_id": "01KJZVWMNKKQM1MY9H5QWY34VG",
+   "incident_updates": [
+    {
+     "id": "01MACRC2N9QPYCY4ZZAW4081S1",
+     "body": "We will perform scheduled maintenance on the Shared Pooler (Supavisor) in the eu-west-2 region on Wednesday, January 6, from 13:00 to 15:00 UTC (13:00 to 15:00 GMT).\n\nDuring the window, existing client connections may be dropped, and you may briefly see connection errors while traffic switches to the new version. Applications that reconnect and retry automatically will recover without action.\n\nDirect database connections and the Dedicated Pooler are not affected.",
+     "created_at": "2026-12-21T16:53:48Z",
+     "display_at": "2026-12-21T16:53:48Z",
+     "incident_id": "01MACRC2MCWBJYEAXSTP419BAB",
+     "status": "maintenance_scheduled",
+     "updated_at": "2026-12-21T16:53:48Z",
+     "affected_components": []
+    }
+   ]
+  },
+  {
+   "id": "01MACR8NGHPG0NRYJRGVPHEHRW",
+   "name": "Scheduled Maintenance for Shared Pooler in ap-south-1",
+   "status": "scheduled",
+   "created_at": "2026-12-21T16:51:56Z",
+   "updated_at": "2026-12-21T16:51:56Z",
+   "impact": "maintenance",
+   "page_id": "01KJZVWMNKKQM1MY9H5QWY34VG",
+   "incident_updates": [
+    {
+     "id": "01MACR8NHDEE4WKNMZJCCQFZWD",
+     "body": "We will perform scheduled maintenance on the Shared Pooler (Supavisor) in the ap-south-1 region on Wednesday, January 6, from 09:00 to 11:00 UTC (14:30 to 16:30 IST).\n\nDuring the window, existing client connections may be dropped, and you may briefly see connection errors while traffic switches to the new version. Applications that reconnect and retry automatically will recover without action.\n\nDirect database connections and the Dedicated Pooler are not affected.",
+     "created_at": "2026-12-21T16:51:56Z",
+     "display_at": "2026-12-21T16:51:56Z",
+     "incident_id": "01MACR8NGHPG0NRYJRGVPHEHRW",
+     "status": "maintenance_scheduled",
+     "updated_at": "2026-12-21T16:51:57Z",
+     "affected_components": []
+    }
+   ]
+  }
+ ]
+}

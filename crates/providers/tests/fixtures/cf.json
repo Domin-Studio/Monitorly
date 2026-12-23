@@ -1,0 +1,484 @@
+{
+ "page": {
+  "id": "yh6f0r4529hb",
+  "name": "Cloudflare Status",
+  "url": "https://www.cloudflarestatus.com",
+  "time_zone": "Etc/UTC",
+  "updated_at": "2026-12-23T01:19:46.431Z"
+ },
+ "components": [
+  {
+   "id": "57ctn3f2qsyj",
+   "name": "Amsterdam, Netherlands - (AMS)",
+   "status": "operational",
+   "created_at": "2014-10-27T20:35:05.000Z",
+   "updated_at": "2026-12-21T18:22:07.795Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": "zqxhg7y54vy8",
+   "page_id": "yh6f0r4529hb",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "1km35smx8p41",
+   "name": "Cloudflare Sites and Services",
+   "status": "degraded_performance",
+   "created_at": "2014-10-27T21:59:30.000Z",
+   "updated_at": "2026-12-22T22:06:56.586Z",
+   "position": 1,
+   "description": "Sites and services that Cloudflare customers use to interact with the Cloudflare Network and its provided services",
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "yh6f0r4529hb",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "w8pgyc1hh9hw",
+   "name": "Gothenburg, Sweden - (GOT)",
+   "status": "operational",
+   "created_at": "2019-04-11T10:13:11.000Z",
+   "updated_at": "2026-12-11T03:24:50.388Z",
+   "position": 17,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": "zqxhg7y54vy8",
+   "page_id": "yh6f0r4529hb",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "4l01sk5cdn5c",
+   "name": "North America",
+   "status": "partial_outage",
+   "created_at": "2014-10-27T23:54:15.000Z",
+   "updated_at": "2026-12-14T14:24:39.979Z",
+   "position": 19,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "yh6f0r4529hb",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "zqxhg7y54vy8",
+   "name": "Europe",
+   "status": "under_maintenance",
+   "created_at": "2014-10-27T23:56:21.000Z",
+   "updated_at": "2026-12-14T14:24:39.979Z",
+   "position": 20,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "yh6f0r4529hb",
+   "group": true,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "1j6fbpfd4xrn",
+   "name": "Montréal, Canada - (YUL)",
+   "status": "operational",
+   "created_at": "2015-12-08T11:48:10.000Z",
+   "updated_at": "2026-11-18T01:00:13.563Z",
+   "position": 32,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": "4l01sk5cdn5c",
+   "page_id": "yh6f0r4529hb",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "4xvd68d7k70c",
+   "name": "San Jose, United States - (SJC)",
+   "status": "operational",
+   "created_at": "2014-10-16T04:33:22.000Z",
+   "updated_at": "2026-12-18T14:00:22.884Z",
+   "position": 50,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": "4l01sk5cdn5c",
+   "page_id": "yh6f0r4529hb",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "57srcl8zcn7c",
+   "name": "Workers",
+   "status": "degraded_performance",
+   "created_at": "2019-01-24T16:49:08.000Z",
+   "updated_at": "2026-12-15T18:47:31.880Z",
+   "position": 71,
+   "description": "Cloudflare Workers provides a serverless execution environment that allows you to create new applications or augment existing ones without configuring or maintaining infrastructure",
+   "showcase": false,
+   "start_date": null,
+   "group_id": "1km35smx8p41",
+   "page_id": "yh6f0r4529hb",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "3z7cmdfch5kb",
+   "name": "Queues",
+   "status": "degraded_performance",
+   "created_at": "2025-10-22T09:19:59.000Z",
+   "updated_at": "2026-12-21T07:52:57.871Z",
+   "position": 84,
+   "description": "Send and receive messages with guaranteed delivery and no charges for egress bandwidth.",
+   "showcase": false,
+   "start_date": "2025-10-22",
+   "group_id": "1km35smx8p41",
+   "page_id": "yh6f0r4529hb",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "bjvy4v384csg",
+   "name": "WARP",
+   "status": "degraded_performance",
+   "created_at": "2026-07-03T21:14:10.000Z",
+   "updated_at": "2026-12-18T07:25:49.797Z",
+   "position": 125,
+   "description": null,
+   "showcase": false,
+   "start_date": "2026-07-03",
+   "group_id": "1km35smx8p41",
+   "page_id": "yh6f0r4529hb",
+   "group": false,
+   "only_show_if_degraded": false
+  }
+ ],
+ "incidents": [
+  {
+   "id": "qknwl1v68721",
+   "name": "Incorrect geo location for some Cloudflare WARP users",
+   "status": "investigating",
+   "created_at": "2026-12-18T07:25:49.797Z",
+   "updated_at": "2026-12-21T15:35:44.060Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "minor",
+   "shortlink": "https://www.cloudflarestatus.com/incidents/qknwl1v68721",
+   "started_at": "2026-12-18T07:25:49.797Z",
+   "page_id": "yh6f0r4529hb",
+   "incident_updates": [
+    {
+     "id": "5e69626p270c",
+     "status": "investigating",
+     "body": "We’re continuing to investigate an issue that prevents some Cloudflare One users from signing in to Microsoft 365. Some connections are being reported as coming from the wrong country, which can block sign-ins for organizations that restrict access by location. We’re working with a third party to confirm which connections are affected. We don’t yet have an estimated time for resolution.",
+     "incident_id": "qknwl1v68721",
+     "created_at": "2026-12-21T15:35:44.060Z",
+     "updated_at": "2026-12-21T15:35:44.060Z",
+     "display_at": "2026-12-21T15:35:44.060Z",
+     "affected_components": [],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "kmz57t38ov22",
+     "status": "investigating",
+     "body": "Cloudflare is investigating issues with customers using Cloudflare WARP dedicated egress IPs being incorrectly geolocated by some third party services.",
+     "incident_id": "qknwl1v68721",
+     "created_at": "2026-12-18T07:25:49.797Z",
+     "updated_at": "2026-12-18T07:25:49.797Z",
+     "display_at": "2026-12-18T07:25:49.797Z",
+     "affected_components": [
+      {
+       "code": "bjvy4v384csg",
+       "name": "Zero Trust - WARP",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "bjvy4v384csg",
+     "name": "WARP",
+     "status": "degraded_performance",
+     "created_at": "2026-07-03T21:14:10.000Z",
+     "updated_at": "2026-12-18T07:25:49.797Z",
+     "position": 17,
+     "description": null,
+     "showcase": false,
+     "start_date": "2026-07-03",
+     "group_id": "1km35smx8p41",
+     "page_id": "yh6f0r4529hb",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "0ocqieaifg7h",
+   "name": "Changes to Cloudflare Workers are not producing Event Subscription events",
+   "status": "identified",
+   "created_at": "2026-11-10T01:53:58.905Z",
+   "updated_at": "2026-11-11T05:05:06.331Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "minor",
+   "shortlink": "https://www.cloudflarestatus.com/incidents/0ocqieaifg7h",
+   "started_at": "2026-11-10T01:53:58.905Z",
+   "page_id": "yh6f0r4529hb",
+   "incident_updates": [
+    {
+     "id": "tsd2wb2nx1mq",
+     "status": "identified",
+     "body": "The issue has been identified and a fix is being implemented.",
+     "incident_id": "0ocqieaifg7h",
+     "created_at": "2026-11-11T05:05:06.331Z",
+     "updated_at": "2026-11-11T05:05:06.331Z",
+     "display_at": "2026-11-11T05:05:06.331Z",
+     "affected_components": [],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "rxfxlvk6bnk3",
+     "status": "investigating",
+     "body": "Changes to Cloudflare Workers are temporarily not producing Event Subscription events. We have intentionally disabled this feature due to an on-going issue. We are actively working to restore it, but this, regrettably, may take a while. Changes to Workers themselves are working normally. Already deployed Workers are entirely unaffected.",
+     "incident_id": "0ocqieaifg7h",
+     "created_at": "2026-11-10T01:53:58.905Z",
+     "updated_at": "2026-11-10T01:53:58.905Z",
+     "display_at": "2026-11-10T01:53:58.905Z",
+     "affected_components": [
+      {
+       "code": "3z7cmdfch5kb",
+       "name": "Developer Services - Queues",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "57srcl8zcn7c",
+       "name": "Developer Services - Workers",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "57srcl8zcn7c",
+     "name": "Workers",
+     "status": "degraded_performance",
+     "created_at": "2019-01-24T16:49:08.000Z",
+     "updated_at": "2026-12-15T18:47:31.880Z",
+     "position": 1,
+     "description": "Cloudflare Workers provides a serverless execution environment that allows you to create new applications or augment existing ones without configuring or maintaining infrastructure",
+     "showcase": false,
+     "start_date": null,
+     "group_id": "1km35smx8p41",
+     "page_id": "yh6f0r4529hb",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "3z7cmdfch5kb",
+     "name": "Queues",
+     "status": "degraded_performance",
+     "created_at": "2025-10-22T09:19:59.000Z",
+     "updated_at": "2026-12-21T07:52:57.871Z",
+     "position": 14,
+     "description": "Send and receive messages with guaranteed delivery and no charges for egress bandwidth.",
+     "showcase": false,
+     "start_date": "2025-10-22",
+     "group_id": "1km35smx8p41",
+     "page_id": "yh6f0r4529hb",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  }
+ ],
+ "scheduled_maintenances": [
+  {
+   "id": "dd356gsf08do",
+   "name": "SJC (San Jose) on 2026-12-23",
+   "status": "scheduled",
+   "created_at": "2026-12-20T18:28:23.437Z",
+   "updated_at": "2026-12-20T18:28:23.437Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://www.cloudflarestatus.com/incidents/dd356gsf08do",
+   "started_at": "2026-12-23T09:00:00.000Z",
+   "page_id": "yh6f0r4529hb",
+   "incident_updates": [
+    {
+     "id": "3qodilb0thgf",
+     "status": "scheduled",
+     "body": "We will be performing scheduled maintenance in SJC (San Jose) datacenter on 2026-12-23 between 09:00 and 17:00 UTC.\n\nTraffic might be re-routed from this location, hence there is a possibility of a slight increase in latency during this maintenance window for end-users in the affected region. For PNI / CNI customers connecting with us in this location, please make sure you are expecting this traffic to fail over elsewhere during this maintenance window as network interfaces in this datacentre ma",
+     "incident_id": "dd356gsf08do",
+     "created_at": "2026-12-20T18:28:23.437Z",
+     "updated_at": "2026-12-20T18:28:23.437Z",
+     "display_at": "2026-12-20T18:28:23.437Z",
+     "affected_components": [
+      {
+       "code": "4xvd68d7k70c",
+       "name": "North America - San Jose, United States - (SJC)",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "4xvd68d7k70c",
+     "name": "San Jose, United States - (SJC)",
+     "status": "operational",
+     "created_at": "2014-10-16T04:33:22.000Z",
+     "updated_at": "2026-12-18T14:00:22.884Z",
+     "position": 50,
+     "description": null,
+     "showcase": false,
+     "start_date": null,
+     "group_id": "4l01sk5cdn5c",
+     "page_id": "yh6f0r4529hb",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2026-12-23T09:00:00.000Z",
+   "scheduled_until": "2026-12-23T17:00:00.000Z"
+  },
+  {
+   "id": "spvyhmzss3ob",
+   "name": "YUL (Montréal) on 2026-12-23",
+   "status": "scheduled",
+   "created_at": "2026-12-22T23:21:53.993Z",
+   "updated_at": "2026-12-22T23:21:53.993Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://www.cloudflarestatus.com/incidents/spvyhmzss3ob",
+   "started_at": "2026-12-23T10:00:00.000Z",
+   "page_id": "yh6f0r4529hb",
+   "incident_updates": [
+    {
+     "id": "15ikn6ne0vs6",
+     "status": "scheduled",
+     "body": "We will be performing scheduled maintenance in YUL (Montréal) datacenter on 2026-12-23 between 10:00 and 12:00 UTC.\n\nTraffic might be re-routed from this location, hence there is a possibility of a slight increase in latency during this maintenance window for end-users in the affected region. For PNI / CNI customers connecting with us in this location, please make sure you are expecting this traffic to fail over elsewhere during this maintenance window as network interfaces in this datacentre ma",
+     "incident_id": "spvyhmzss3ob",
+     "created_at": "2026-12-22T23:21:53.993Z",
+     "updated_at": "2026-12-22T23:21:53.993Z",
+     "display_at": "2026-12-22T23:21:53.993Z",
+     "affected_components": [
+      {
+       "code": "1j6fbpfd4xrn",
+       "name": "North America - Montréal, Canada - (YUL)",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "1j6fbpfd4xrn",
+     "name": "Montréal, Canada - (YUL)",
+     "status": "operational",
+     "created_at": "2015-12-08T11:48:10.000Z",
+     "updated_at": "2026-11-18T01:00:13.563Z",
+     "position": 32,
+     "description": null,
+     "showcase": false,
+     "start_date": null,
+     "group_id": "4l01sk5cdn5c",
+     "page_id": "yh6f0r4529hb",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2026-12-23T10:00:00.000Z",
+   "scheduled_until": "2026-12-23T12:00:00.000Z"
+  },
+  {
+   "id": "5z3l0i5ws5b1",
+   "name": "GOT (Gothenburg) on 2026-12-23",
+   "status": "scheduled",
+   "created_at": "2026-12-21T15:50:23.484Z",
+   "updated_at": "2026-12-21T15:50:23.484Z",
+   "monitoring_at": null,
+   "resolved_at": null,
+   "impact": "maintenance",
+   "shortlink": "https://www.cloudflarestatus.com/incidents/5z3l0i5ws5b1",
+   "started_at": "2026-12-23T23:00:00.000Z",
+   "page_id": "yh6f0r4529hb",
+   "incident_updates": [
+    {
+     "id": "wk85ny7b35nu",
+     "status": "scheduled",
+     "body": "We will be performing scheduled maintenance in GOT (Gothenburg) datacenter between 2026-12-23 23:00 and 2026-12-24 06:00 UTC.\n\nTraffic might be re-routed from this location, hence there is a possibility of a slight increase in latency during this maintenance window for end-users in the affected region. For PNI / CNI customers connecting with us in this location, please make sure you are expecting this traffic to fail over elsewhere during this maintenance window as network interfaces in this dat",
+     "incident_id": "5z3l0i5ws5b1",
+     "created_at": "2026-12-21T15:50:23.484Z",
+     "updated_at": "2026-12-21T15:50:23.484Z",
+     "display_at": "2026-12-21T15:50:23.484Z",
+     "affected_components": [
+      {
+       "code": "w8pgyc1hh9hw",
+       "name": "Europe - Gothenburg, Sweden - (GOT)",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "w8pgyc1hh9hw",
+     "name": "Gothenburg, Sweden - (GOT)",
+     "status": "operational",
+     "created_at": "2019-04-11T10:13:11.000Z",
+     "updated_at": "2026-12-11T03:24:50.388Z",
+     "position": 17,
+     "description": null,
+     "showcase": false,
+     "start_date": null,
+     "group_id": "zqxhg7y54vy8",
+     "page_id": "yh6f0r4529hb",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "scheduled_for": "2026-12-23T23:00:00.000Z",
+   "scheduled_until": "2026-12-24T06:00:00.000Z"
+  }
+ ],
+ "status": {
+  "indicator": "minor",
+  "description": "Partially Degraded Service"
+ }
+}

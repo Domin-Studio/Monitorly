@@ -12,14 +12,19 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
-async-trait.workspace = true
 chrono.workspace = true
+encoding_rs = "0.8"
+futures-util.workspace = true
+hex.workspace = true
+hickory-resolver = "0.26"
 monitorly-core.workspace = true
 monitorly-security.workspace = true
+quick-xml = "0.43"
+regex.workspace = true
 reqwest.workspace = true
-rustls.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
 tracing.workspace = true

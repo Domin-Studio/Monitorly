@@ -1,0 +1,32 @@
+{
+ "page": {
+  "id": "01KZSP42XPW71QZVJ4J2E597HE",
+  "name": "Fly.io",
+  "url": "https://status.flyio.net/",
+  "updated_at": "2026-11-12T23:33:48Z"
+ },
+ "status": {
+  "description": "All Systems Operational",
+  "indicator": "none"
+ },
+ "components": [
+  {
+   "id": "01KZSP42XPZ10ERVAF4MWDQ0ND",
+   "name": "Customer Applications",
+   "status": "operational",
+   "created_at": "2026-08-12T00:31:56Z",
+   "updated_at": "2026-08-12T00:31:57Z",
+   "position": 0,
+   "page_id": "01KZSP42XPW71QZVJ4J2E597HE"
+  },
+  {
+   "id": "01KZSP42XPC00E41FCNRCWX6A2",
+   "name": "Dashboard",
+   "status": "operational",
+   "created_at": "2026-08-12T00:31:56Z",
+   "updated_at": "2026-08-12T00:31:56Z",
+   "position": 1,
+   "page_id": "01KZSP42XPW71QZVJ4J2E597HE"
+  }
+ ]
+}
