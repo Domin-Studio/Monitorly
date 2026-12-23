@@ -1,0 +1,80 @@
+/* Monitorly design tokens. Brand: ink neutrals with a cobalt accent. Status colours are reserved for
+   status and never used as decoration. Every UI file uses these variables, never raw colours. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eff1f5;
+  --surface-hover: #e9ecf2;
+  --text: #131722;
+  --text-2: #4a5265;
+  --text-3: #687084;
+  --border: #dde1e9;
+  --border-strong: #b9c0ce;
+  --accent: #2f4de0;
+  --accent-hover: #2540c4;
+  --accent-text: #2a45cc;
+  --accent-soft: #e8ecff;
+  --on-accent: #ffffff;
+  --up: #1a8754;
+  --up-soft: #e2f3ea;
+  --degraded: #a5670f;
+  --degraded-soft: #fbefd9;
+  --down: #c8372d;
+  --down-soft: #fce8e6;
+  --maintenance: #5f7085;
+  --maintenance-soft: #e7ebf0;
+  --pending: #8790a2;
+  --shadow-pop: 0 8px 28px rgb(19 23 34 / 0.14), 0 1px 3px rgb(19 23 34 / 0.1);
+
+  --font: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.875rem;
+  --fs-lg: 1rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.625rem;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --control-h: 34px;
+  --ease: 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1118;
+  --surface: #161a24;
+  --surface-2: #1d2230;
+  --surface-hover: #242a3a;
+  --text: #e9ecf3;
+  --text-2: #b0b8c9;
+  --text-3: #8a93a8;
+  --border: #283042;
+  --border-strong: #414b63;
+  --accent: #5b75ff;
+  --accent-hover: #7389ff;
+  --accent-text: #9fb0ff;
+  --accent-soft: #202a52;
+  --on-accent: #0b0e16;
+  --up: #3fb87f;
+  --up-soft: #14301f;
+  --degraded: #e0a63f;
+  --degraded-soft: #362a12;
+  --down: #f0746a;
+  --down-soft: #3d1d1b;
+  --maintenance: #9fb0c4;
+  --maintenance-soft: #263040;
+  --pending: #7b859b;
+  --shadow-pop: 0 10px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.04);
+}

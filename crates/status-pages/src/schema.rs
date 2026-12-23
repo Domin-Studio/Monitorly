@@ -414,11 +414,11 @@ impl Palette {
             text: "#14191c".into(),
             muted: "#5b666c".into(),
             border: "#dfe4e6".into(),
-            accent: "#0b6e6e".into(),
+            accent: "#2f4de0".into(),
             up: "#1a8754".into(),
             degraded: "#b7791f".into(),
             down: "#c8372d".into(),
-            maintenance: "#3b6fb6".into(),
+            maintenance: "#5f7085".into(),
         }
     }
 
@@ -429,11 +429,11 @@ impl Palette {
             text: "#e8eded".into(),
             muted: "#93a1a6".into(),
             border: "#29343a".into(),
-            accent: "#4fb8b0".into(),
+            accent: "#93a5ff".into(),
             up: "#3fb87f".into(),
             degraded: "#e0a63f".into(),
             down: "#ee6a5f".into(),
-            maintenance: "#74a4e3".into(),
+            maintenance: "#9fb0c4".into(),
         }
     }
 }
