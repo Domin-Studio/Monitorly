@@ -1,5 +1,7 @@
 // Mirrors crates/core/src and docs/api-contract.md. Timestamps are Unix milliseconds.
 
+import type { Theme } from "../editor/model/types";
+
 export type Millis = number;
 /** Shown by the API in place of a stored secret; sending it back keeps the stored value. */
 export const MASK = "••••••••";
@@ -43,6 +45,16 @@ export interface OrgSettings {
   auto_resolve_incidents: boolean;
   auto_incident_severity: IncidentSeverity;
   overview_layout: unknown;
+  /** Empty for the built-in colours, `preset:<name>` or the ID of a theme. */
+  dashboard_theme: string;
+}
+
+export interface SavedTheme {
+  id: string;
+  name: string;
+  theme: Theme;
+  created_at: Millis;
+  updated_at: Millis;
 }
 
 export interface Organisation {

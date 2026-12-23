@@ -1,6 +1,14 @@
 import { getContext, setContext } from "svelte";
 import { all, api, isApiError } from "../lib/api";
-import type { Asset, Monitor, MonitorGroup, Provider, StatusPage, StatusPageVersion } from "../lib/types";
+import type {
+  Asset,
+  Monitor,
+  MonitorGroup,
+  Provider,
+  SavedTheme,
+  StatusPage,
+  StatusPageVersion,
+} from "../lib/types";
 import { Autosave, SaveError, type SaveState } from "./model/autosave";
 import { blockLabel, sectionLabel, starterBlock, type SectionTemplate } from "./model/catalog";
 import { sameLayout } from "./model/diff";
@@ -57,6 +65,8 @@ export class EditorStore {
   monitors = $state.raw<Monitor[]>([]);
   groups = $state.raw<MonitorGroup[]>([]);
   providers = $state.raw<Provider[]>([]);
+  /** Themes of the organisation. */
+  themes = $state.raw<SavedTheme[]>([]);
   assets = $state.raw<Asset[] | null>(null);
   /** Layout visitors see now; null when the page was never published. */
   published = $state.raw<Layout | null>(null);
@@ -113,10 +123,11 @@ export class EditorStore {
   /** Lists used by pickers. The editor works without them, so a failure only empties the pickers. */
   async loadSources(): Promise<void> {
     const list = <T>(path: string) => all<T>(`${this.base}/${path}`).catch((): T[] => []);
-    [this.monitors, this.groups, this.providers] = await Promise.all([
+    [this.monitors, this.groups, this.providers, this.themes] = await Promise.all([
       list<Monitor>("monitors"),
       list<MonitorGroup>("groups"),
       list<Provider>("providers"),
+      list<SavedTheme>("themes"),
     ]);
   }
 
@@ -278,6 +289,12 @@ export class EditorStore {
   }
   theme(patch: Partial<Theme>, field = Object.keys(patch).join()): void {
     this.change(ops.updateTheme(this.layout, patch), "Change theme", { key: `theme.${field}` });
+  }
+  /** Keeps the current theme for other pages and the dashboard. */
+  async saveTheme(name: string): Promise<void> {
+    const theme = $state.snapshot(this.layout.theme);
+    const saved = await api.post<SavedTheme>(`${this.base}/themes`, { name, theme });
+    this.themes = [...this.themes, saved].sort((a, b) => a.name.localeCompare(b.name));
   }
   settings(patch: Partial<PageSettings>): void {
     this.change(ops.updateSettings(this.layout, patch), "Change page settings", {

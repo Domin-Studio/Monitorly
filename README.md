@@ -73,7 +73,7 @@ yet been used in many different environments. How it compares with other tools i
 | | |
 |---|---|
 | **Run it** | [Installation](docs/installation.md) · [Configuration](docs/configuration.md) · [Databases and backups](docs/databases-and-backups.md) · [Upgrading](docs/upgrading.md) · [Troubleshooting](docs/troubleshooting.md) |
-| **Use it** | [Monitors](docs/monitors.md) · [Heartbeats](docs/heartbeats.md) · [Notifications](docs/notifications.md) · [Status pages](docs/status-pages.md) · [Agents](docs/agents.md) |
+| **Use it** | [Monitors](docs/monitors.md) · [Heartbeats](docs/heartbeats.md) · [Notifications](docs/notifications.md) · [Status pages](docs/status-pages.md) · [Themes](docs/themes.md) · [Agents](docs/agents.md) |
 | **Extend it** | [API](docs/api.md) · [Command line](docs/cli.md) · [Examples](examples) · [Write a plugin](docs/plugin-development.md) · [Architecture](docs/architecture.md) |
 
 The [full index](docs/README.md) lists everything. Data can be kept in SQLite, PostgreSQL, MySQL or MariaDB.

@@ -28,7 +28,7 @@ blocks.
 |---|---|
 | Add | New sections and blocks |
 | Layers | The structure as a list. The easiest way to select something small |
-| Theme | Colours, fonts, spacing |
+| Theme | Colours, fonts, spacing, and [your own themes](themes.md) |
 | Page | Title, description, icons, language, time zone, custom CSS |
 | Versions | Everything ever published |
 

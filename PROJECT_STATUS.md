@@ -12,7 +12,7 @@ Updated 2026-12-23. For plans, see the [roadmap](ROADMAP.md); for changes, the [
 | Monitoring engine, agents, heartbeats | Done |
 | Provider announcements, plugins, marketplace index | Done |
 | Notifications, automations | Done |
-| Dashboard, status pages, visual editor | Done |
+| Dashboard, status pages, visual editor, custom themes | Done |
 | Incidents, maintenance, analytics, exports | Done |
 | Accounts, roles, two-factor sign-in, vault, audit log | Done |
 | SQLite, PostgreSQL, MySQL, MariaDB; backup and restore | Done |

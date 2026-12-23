@@ -199,6 +199,19 @@ impl Checker {
         }
     }
 
+    fn theme(&mut self, theme: &Theme) {
+        self.one_of("theme.mode", &theme.mode, MODES);
+        self.palette("theme.colors", &theme.colors);
+        self.palette("theme.colors_dark", &theme.colors_dark);
+        self.one_of("theme.font_body", &theme.font_body, FONTS);
+        self.one_of("theme.font_heading", &theme.font_heading, FONTS);
+        self.range("theme.font_size", theme.font_size, 14, 20);
+        self.range("theme.radius", theme.radius, 0, 24);
+        self.range("theme.width", theme.width, 640, 1280);
+        self.one_of("theme.surface_style", &theme.surface_style, SURFACES);
+        self.background("theme.background", &theme.background);
+    }
+
     fn palette(&mut self, field: &str, p: &Palette) {
         for (name, value) in p.entries() {
             self.color(&format!("{field}.{name}"), value, false);
@@ -223,8 +236,6 @@ impl Palette {
     }
 }
 
-/// Checks every limit. The error lists each offending field by path, for example
-/// `sections[0].columns[1].blocks[2].props.url`.
 /// Only the limits on the amount of content. Drafts may be incomplete, but not arbitrarily large:
 /// a short document can repeat a monitor thousands of times.
 pub fn check_size(layout: &Layout) -> Result<()> {
@@ -233,19 +244,18 @@ pub fn check_size(layout: &Layout) -> Result<()> {
     c.finish()
 }
 
+/// Checks a theme on its own. Fields are named like in a layout, for example `theme.colors.text`.
+pub fn validate_theme(theme: &Theme) -> Result<()> {
+    let mut c = Checker::default();
+    c.theme(theme);
+    c.finish()
+}
+
+/// Checks every limit. The error lists each offending field by path, for example
+/// `sections[0].columns[1].blocks[2].props.url`.
 pub fn validate(layout: &Layout) -> Result<()> {
     let mut c = Checker::default();
-    let theme = &layout.theme;
-    c.one_of("theme.mode", &theme.mode, MODES);
-    c.palette("theme.colors", &theme.colors);
-    c.palette("theme.colors_dark", &theme.colors_dark);
-    c.one_of("theme.font_body", &theme.font_body, FONTS);
-    c.one_of("theme.font_heading", &theme.font_heading, FONTS);
-    c.range("theme.font_size", theme.font_size, 14, 20);
-    c.range("theme.radius", theme.radius, 0, 24);
-    c.range("theme.width", theme.width, 640, 1280);
-    c.one_of("theme.surface_style", &theme.surface_style, SURFACES);
-    c.background("theme.background", &theme.background);
+    c.theme(&layout.theme);
 
     let s = &layout.settings;
     c.len("settings.title", &s.title, SHORT);

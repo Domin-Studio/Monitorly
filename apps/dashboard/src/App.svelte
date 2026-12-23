@@ -5,8 +5,8 @@
   import { go, route } from "./lib/location.svelte";
   import { createMatcher, isInternalClick, type Params, type Route } from "./lib/router";
   import { session } from "./lib/session.svelte";
-  import "./lib/theme.svelte";
-  import type { SetupState } from "./lib/types";
+  import { theme } from "./lib/theme.svelte";
+  import type { Organisation, SetupState } from "./lib/types";
   import NoOrganisation from "./components/NoOrganisation.svelte";
   import Shell from "./components/Shell.svelte";
   import { routes } from "./routes";
@@ -61,8 +61,25 @@
   onMount(() => {
     void boot();
     const online = () => live.wake();
+    // Another administrator changed the settings, for example the default colours.
+    const off = live.onMessage((message) => {
+      if (message.type !== "changed" || message.collection !== "organisation" || !session.orgId) return;
+      void api.get<Organisation>(session.base).then(
+        (org) => session.updateOrg(org),
+        () => {},
+      );
+    });
     addEventListener("online", online);
-    return () => removeEventListener("online", online);
+    return () => {
+      off();
+      removeEventListener("online", online);
+    };
+  });
+
+  $effect(() => {
+    if (!ready) return;
+    const org = session.org;
+    if (org) void theme.follow(`/orgs/${org.id}`, org.settings.dashboard_theme ?? "");
   });
 
   $effect(() => {

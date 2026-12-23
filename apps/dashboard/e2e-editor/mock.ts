@@ -51,6 +51,7 @@ interface Page {
   previews: number;
 }
 
+const themes: Json[] = [];
 const assets: (Json & { body: Buffer })[] = [];
 const pages = new Map<string, Page>();
 let clock = Date.now();
@@ -133,6 +134,13 @@ export function editorMock(): Plugin {
     if (route === "monitors") return list(monitors);
     if (route === "groups") return list(groups);
     if (route === "providers") return list(providers);
+    if (route === "themes" && req.method === "GET") return list(themes);
+    if (route === "themes") {
+      const body = JSON.parse((await read(req)).toString()) as Json;
+      const now = Date.now();
+      themes.push({ id: `thm_${themes.length + 1}`, created_at: now, updated_at: now, ...body });
+      return json(themes.at(-1), 201);
+    }
     if (route === "assets" && req.method === "GET") return list(assets.map(({ body: _, ...a }) => a));
     if (route === "assets") {
       const form = await new Response(new Uint8Array(await read(req)), {

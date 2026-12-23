@@ -420,6 +420,17 @@ CREATE TABLE assets (
 ){{ENGINE}};
 CREATE INDEX assets_org ON assets (org_id);
 
+-- The body is the theme of a status page layout as JSON.
+CREATE TABLE themes (
+  id VARCHAR(40) NOT NULL PRIMARY KEY,
+  org_id VARCHAR(40) NOT NULL,
+  name VARCHAR(80) NOT NULL,
+  body {{TEXT}} NOT NULL,
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL
+){{ENGINE}};
+CREATE INDEX themes_org ON themes (org_id);
+
 CREATE TABLE custom_providers (
   id VARCHAR(40) NOT NULL PRIMARY KEY,
   org_id VARCHAR(40) NOT NULL,

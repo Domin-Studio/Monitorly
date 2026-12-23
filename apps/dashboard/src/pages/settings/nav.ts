@@ -50,6 +50,7 @@ export const settingsNav: readonly SettingsEntry[] = [
     scope: "secrets:read",
     load: () => import("./Secrets.svelte"),
   },
+  { id: "themes", label: "Themes", group: "Organisation", load: () => import("./Themes.svelte") },
   {
     id: "retention",
     label: "Data retention",

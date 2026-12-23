@@ -15,6 +15,7 @@ pub mod pages;
 pub mod plugins;
 pub mod providers;
 pub mod public;
+pub mod themes;
 pub mod vault;
 
 use axum::{
@@ -103,6 +104,8 @@ fn organisation() -> Router<App> {
         .route("/status-pages/{id}/verify-domain", post(pages::verify_domain))
         .route("/status-pages/{id}/subscribers", get(pages::subscribers))
         .route("/status-pages/{id}/subscribers/{sid}", delete(pages::delete_subscriber))
+        .route("/themes", get(themes::list).post(themes::create))
+        .route("/themes/{id}", get(themes::show).patch(themes::update).delete(themes::delete))
         .route("/assets", get(pages::assets).post(pages::upload_asset))
         .route("/assets/{id}", delete(pages::delete_asset))
         .route("/agents", get(agents::list).post(agents::create))

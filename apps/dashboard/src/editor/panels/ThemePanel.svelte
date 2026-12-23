@@ -1,10 +1,22 @@
 <script lang="ts">
-  import { Callout, ColorInput, Field, Icon, Segmented, Select } from "../../ui";
+  import { Form, required } from "../../lib/form.svelte";
+  import {
+    Button,
+    Callout,
+    ColorInput,
+    Dialog,
+    Field,
+    Icon,
+    Input,
+    Segmented,
+    Select,
+    toast,
+  } from "../../ui";
   import BackgroundEditor from "../controls/BackgroundEditor.svelte";
   import NumberField from "../controls/NumberField.svelte";
   import { contrastIssues, visiblePalettes } from "../model/color";
   import { FONTS, PALETTES, PALETTE_LABELS, matchPreset } from "../model/presets";
-  import type { FontStack, Palette } from "../model/types";
+  import type { FontStack, Palette, Theme } from "../model/types";
   import { useEditor } from "../store.svelte";
 
   const store = useEditor();
@@ -18,6 +30,26 @@
   const otherIssues = $derived(
     visible.length === 2 ? contrastIssues(theme[which === "colors" ? "colors_dark" : "colors"]).length : 0,
   );
+  /** Written by hand or by the server, the entries can be in any order. */
+  const key = (t: Theme) => JSON.stringify(Object.entries(t).sort(([a], [b]) => a.localeCompare(b)));
+  const current = $derived(key(theme));
+  let saving = $state(false);
+  let name = $state("");
+  const form = new Form();
+  function startSaving() {
+    name = "";
+    form.errors = {};
+    saving = true;
+  }
+  async function save() {
+    const done = await form.submit(() => store.saveTheme(name.trim()), {
+      name: required(name, "Enter a name."),
+    });
+    if (!done) return;
+    saving = false;
+    toast.success(`“${name.trim()}” can now be used on other pages and in the dashboard.`);
+  }
+
   const fonts = FONTS.map((f) => ({ value: f.id, label: f.name }));
   const stackOf = (id: FontStack) => FONTS.find((f) => f.id === id)?.stack;
 
@@ -46,6 +78,40 @@
     />
   </Field>
 
+  {#snippet swatches(light: Palette, dark: Palette)}
+    <span class="chips" aria-hidden="true">
+      {#each [light, dark] as side, i (i)}
+        <span style:background={side.background} style:color={side.text}>
+          <i style:background={side.accent}></i>Aa
+        </span>
+      {/each}
+    </span>
+  {/snippet}
+
+  <Field label="Your themes" group>
+    {#if store.themes.length}
+      <ul class="presets">
+        {#each store.themes as t (t.id)}
+          <li>
+            <button
+              type="button"
+              aria-pressed={key(t.theme) === current}
+              onclick={() => store.theme($state.snapshot(t.theme) as Theme, "preset")}
+            >
+              {@render swatches(t.theme.colors, t.theme.colors_dark)}
+              <span class="preset-name">
+                <span class="truncate">{t.name}</span>{#if key(t.theme) === current}<Icon name="check" />{/if}
+              </span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <div>
+      <Button size="sm" onclick={startSaving}>Save as theme</Button>
+    </div>
+  </Field>
+
   <Field label="Palette" group>
     <ul class="presets">
       {#each PALETTES as p (p.id)}
@@ -55,13 +121,7 @@
             aria-pressed={preset?.id === p.id}
             onclick={() => store.theme({ colors: { ...p.light }, colors_dark: { ...p.dark } }, "preset")}
           >
-            <span class="chips" aria-hidden="true">
-              {#each [p.light, p.dark] as side, i (i)}
-                <span style:background={side.background} style:color={side.text}>
-                  <i style:background={side.accent}></i>Aa
-                </span>
-              {/each}
-            </span>
+            {@render swatches(p.light, p.dark)}
             <span class="preset-name">
               {p.name}{#if preset?.id === p.id}<Icon name="check" />{/if}
             </span>
@@ -189,6 +249,16 @@
   </section>
 </div>
 
+<Dialog bind:open={saving} size="sm" title="Save as theme" onsubmit={save}>
+  <Field label="Name" error={form.errors.name} help="Keeps the colours, fonts, corners and background.">
+    <Input bind:value={name} maxlength={80} placeholder="Company colours" autofocus />
+  </Field>
+  {#snippet footer()}
+    <Button onclick={() => (saving = false)}>Cancel</Button>
+    <Button type="submit" variant="primary" loading={form.busy}>Save theme</Button>
+  {/snippet}
+</Dialog>
+
 <style>
   .panel-body {
     display: grid;
@@ -255,6 +325,11 @@
     padding: 0 8px;
     font-size: var(--fs-xs);
     font-weight: 550;
+  }
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .preset-name :global(svg) {
     color: var(--accent-text);

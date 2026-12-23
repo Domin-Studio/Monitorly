@@ -131,6 +131,7 @@ Signed requests add `X-Monitorly-Timestamp: <ms>` and `X-Monitorly-Signature: v1
 
 | Route | Notes |
 |---|---|
+| `GET/POST ORG/themes`; `GET/PATCH/DELETE ORG/themes/{id}` | writable: `name, theme` (the `theme` of a layout). `settings.dashboard_theme` of the organisation names the default: empty, `preset:<name>` or an ID |
 | `GET/POST ORG/status-pages` | POST `{ name, slug, template?: "classic"\|"minimal"\|"detailed", monitor_ids? }` |
 | `GET/PATCH/DELETE ORG/status-pages/{id}` | writable: `name, slug, custom_domain, access, password, indexable` |
 | `PUT ORG/status-pages/{id}/draft` | `{ layout, base_updated_at }` → `{ draft_updated_at }`; 409 when someone else saved meanwhile |

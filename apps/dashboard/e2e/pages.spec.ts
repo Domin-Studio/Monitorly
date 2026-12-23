@@ -34,6 +34,7 @@ const pages = [
   "/settings/automations",
   "/settings/automations/aut_1",
   "/settings/secrets",
+  "/settings/themes",
   "/settings/retention",
   "/settings/audit",
   "/settings/instance",

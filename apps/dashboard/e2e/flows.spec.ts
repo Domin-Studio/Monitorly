@@ -166,6 +166,52 @@ test("remembers the chosen theme", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
+test("a theme of one's own colours the dashboard", async ({ page }) => {
+  const token = (name: string) =>
+    page.evaluate((n) => document.documentElement.style.getPropertyValue(n), name);
+  await open(page, "/settings/themes");
+  await page.getByRole("button", { name: "New theme" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Save theme" }).click();
+  await expect(dialog.getByText("Enter a name.")).toBeVisible();
+  await dialog.getByLabel("Name").fill("Coral");
+  await dialog.getByRole("textbox", { name: "Accent and links", exact: true }).fill("#b3261e");
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Save theme" }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole("button", { name: "Actions for Coral" }).click();
+  await page.getByRole("menuitem", { name: "Use in this browser" }).click();
+  await expect.poll(() => token("--accent")).toBe("#b3261e");
+  await page.reload();
+  // Set before the application starts, so that the default colours never flash.
+  expect(await token("--accent")).toBe("#b3261e");
+
+  await page.getByRole("button", { name: "Actions for Coral" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "Export" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("coral.json");
+  await page.locator("input[type=file]").setInputFiles(await file.path());
+  await expect(page.getByRole("button", { name: "Actions for Coral" })).toHaveCount(2);
+
+  await open(page, "/settings/profile");
+  await page.getByLabel("Colours").selectOption({ label: "Monitorly" });
+  await expect.poll(() => token("--accent")).toBe("");
+});
+
+test("an administrator sets the colours for everyone", async ({ page }) => {
+  await open(page, "/settings/themes");
+  await page.getByRole("button", { name: "Actions for Lagoon" }).click();
+  await page.getByRole("menuitem", { name: "Use as default for everyone" }).click();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue("--accent")))
+    .toBe("#0b7285");
+  await expectAccessible(page);
+  await open(page, "/");
+  await expectAccessible(page);
+});
+
 test("follows changes sent by the server", async ({ page }) => {
   await open(page, "/monitors/mon_api");
   await page.getByRole("button", { name: "Pause" }).click();

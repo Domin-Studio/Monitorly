@@ -1,3 +1,4 @@
+import { defaultTheme } from "../src/editor/model/schema.ts";
 import { defaultHttp, defaultSettings, defaultSpec } from "../src/lib/monitors.ts";
 import type * as T from "../src/lib/types.ts";
 
@@ -45,6 +46,7 @@ export interface State {
   versions: Record<string, T.StatusPageVersion[]>;
   subscribers: T.Subscriber[];
   assets: T.Asset[];
+  themes: T.SavedTheme[];
   providers: T.Provider[];
   providerIncidents: T.ProviderIncident[];
   plugins: T.Plugin[];
@@ -198,6 +200,7 @@ export function createState(scenario: string): State {
       auto_resolve_incidents: true,
       auto_incident_severity: "major",
       overview_layout: null,
+      dashboard_theme: "",
     },
   };
   const groups: T.MonitorGroup[] = [
@@ -1318,6 +1321,20 @@ export function createState(scenario: string): State {
       created_at: now - i * 3 * DAY,
     })),
     assets: [],
+    themes: [
+      {
+        id: "thm_1",
+        name: "Lagoon",
+        theme: {
+          ...defaultTheme(),
+          radius: 10,
+          colors: { ...defaultTheme().colors, background: "#eef7f7", accent: "#0b7285" },
+          colors_dark: { ...defaultTheme().colors_dark, background: "#071a1d", accent: "#66d9e8" },
+        },
+        created_at: now - 20 * DAY,
+        updated_at: now - 20 * DAY,
+      },
+    ],
     providers,
     providerIncidents,
     plugins: [

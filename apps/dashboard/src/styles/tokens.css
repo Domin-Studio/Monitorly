@@ -28,6 +28,7 @@
   --shadow-pop: 0 8px 28px rgb(19 23 34 / 0.14), 0 1px 3px rgb(19 23 34 / 0.1);
 
   --font: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-heading: var(--font);
   --mono: "IBM Plex Mono", ui-monospace, monospace;
   --fs-xs: 0.75rem;
   --fs-sm: 0.8125rem;

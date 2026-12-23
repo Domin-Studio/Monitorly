@@ -28,6 +28,7 @@ const LISTS: &[&str] = &[
     "/deliveries",
     "/status-pages",
     "/assets",
+    "/themes",
     "/agents",
     "/secrets",
     "/providers",
@@ -689,4 +690,30 @@ async fn a_backup_restores_into_another_installation() {
     owner.check_until(&id, "up").await;
     assert_eq!(site.requests.lock().unwrap().last().unwrap().0["authorization"], "Bearer kept-in-the-vault");
     server.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn themes_are_checked_and_can_be_the_default() {
+    let w = world().await;
+    let make = |theme: Value| json!({ "name": "Night", "theme": theme });
+    let e = w.owner.post("ORG/themes", make(json!({ "colors": { "accent": "red;}body{" } }))).await;
+    assert!(e.fails(422, "validation_failed")["error"]["fields"]["theme.colors.accent"].is_string());
+    w.owner.post("ORG/themes", make(json!({ "radius": 99 }))).await.fails(422, "validation_failed");
+    w.owner.post("ORG/themes", json!({ "name": "x" })).await.fails(422, "validation_failed");
+
+    let t = w.owner.post("ORG/themes", make(json!({ "colors": { "accent": "#aa3300" } }))).await.ok();
+    assert_eq!(t["theme"]["colors"]["accent"], "#aa3300");
+    assert!(t["theme"]["colors_dark"]["accent"].is_string(), "missing parts get their default");
+    let id = t["id"].as_str().unwrap();
+    let path = format!("ORG/themes/{id}");
+
+    let default = |v: &str| json!({ "settings": { "dashboard_theme": v } });
+    w.owner.patch("ORG", default("thm_missing")).await.fails(422, "validation_failed");
+    w.owner.patch("ORG", default("preset:graphite")).await.ok();
+    assert_eq!(w.owner.patch("ORG", default(id)).await.ok()["settings"]["dashboard_theme"], id);
+    w.owner.delete(&path).await.fails(409, "conflict");
+    w.owner.patch("ORG", default("")).await.ok();
+    assert_eq!(w.owner.delete(&path).await.status, 204);
+    w.owner.get(&path).await.fails(404, "not_found");
+    w.server.stop().await;
 }

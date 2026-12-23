@@ -16,6 +16,7 @@ First release.
 - **Agents** for other networks and hosts, with their own limits on what they run and signed updates
 - **Notifications** through twelve kinds of channels, with rules, escalation, grouping, quiet hours and retries
 - **Incidents, maintenance and status pages** with a visual editor, versions, own domains and subscriptions
+- **Themes** with your own colours, corners and fonts for the dashboard and status pages, with export and import
 - **Provider announcements** from public status feeds
 - **Automations**, a sandboxed **plugin** system with a marketplace and seven plugins
 - **REST API** with OpenAPI description, and `monitorly`, the command line client

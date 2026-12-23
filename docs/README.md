@@ -22,6 +22,7 @@ New here? Read [installation](installation.md), then [monitors](monitors.md) and
 | [Notifications](notifications.md) | Channels, rules, escalation |
 | [Incidents and maintenance](incidents-and-maintenance.md) | Document problems and plan work |
 | [Status pages](status-pages.md) | Design, publish, own domain, subscribers |
+| [Themes](themes.md) | Your own colours for the dashboard and status pages |
 | [Providers](providers.md) | Announcements of hosting companies and other services |
 | [Analytics](analytics.md) | Uptime, outages, export |
 | [Automations](automations.md) | React to events by itself |

@@ -17,7 +17,7 @@ import {
   type ServiceGroup,
   type SocialLink,
   type Theme,
-} from "./types";
+} from "./types.ts";
 
 export const GRID = 12;
 export const MAX_COLUMNS = 4;

@@ -163,11 +163,15 @@ pub async fn update(
             return Err(Error::field(field, "must be between 1 and 3650").into());
         }
     }
+    if settings.dashboard_theme != current.settings.dashboard_theme {
+        super::themes::check_default(&app, &org.id, &settings.dashboard_theme).await?;
+    }
     let name = valid_name(&b.name.unwrap_or(current.name), 120)?;
     app.db
         .exec("UPDATE orgs SET name = ?, settings = ? WHERE id = ?", params![&name, json(&settings), &org.id])
         .await?;
     org.audit(&app.db, "organisation.updated", &org.id, Value::Null).await?;
+    app.changed(&org.id, "organisation", None);
     Ok(Json(find(&app, &org.auth.user.id, &org.id).await?))
 }
 
@@ -184,6 +188,7 @@ const OWNED: &[(&str, &str)] = &[
     ("deliveries", "org_id"),
     ("status_pages", "org_id"),
     ("assets", "org_id"),
+    ("themes", "org_id"),
     ("custom_providers", "org_id"),
     ("provider_subscriptions", "org_id"),
     ("automations", "org_id"),

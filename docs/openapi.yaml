@@ -2608,6 +2608,205 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/orgs/{org}/themes:
+    get:
+      operationId: listThemes
+      tags: [Status pages]
+      summary: List themes
+      description: |-
+        Not paged.
+
+        Needs the scope `status_pages:read` (role viewer or higher).
+      security:
+        - sessionCookie: []
+        - apiToken: ['status_pages:read']
+      parameters:
+        - $ref: '#/components/parameters/org'
+      responses:
+        '200':
+          description: Themes by name.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThemePage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createTheme
+      tags: [Status pages]
+      summary: Create a theme
+      description: |-
+        Missing parts of the theme get their default. An organisation can have up to 100 themes.
+
+        Needs the scope `status_pages:write` (role editor or higher).
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+        - apiToken: ['status_pages:write']
+      parameters:
+        - $ref: '#/components/parameters/org'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThemeCreate'
+            example:
+              name: Night
+              theme:
+                mode: dark
+                colors_dark:
+                  accent: '#ffb000'
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedTheme'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/orgs/{org}/themes/{id}:
+    get:
+      operationId: getTheme
+      tags: [Status pages]
+      summary: Get a theme
+      description: Needs the scope `status_pages:read` (role viewer or higher).
+      security:
+        - sessionCookie: []
+        - apiToken: ['status_pages:read']
+      parameters:
+        - $ref: '#/components/parameters/org'
+        - name: id
+          in: path
+          required: true
+          description: Theme ID.
+          schema:
+            type: string
+            examples: [thm_0192f0c1a2b37c4d8e5f60718293a4b5]
+      responses:
+        '200':
+          description: The theme.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedTheme'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    patch:
+      operationId: updateTheme
+      tags: [Status pages]
+      summary: Change a theme
+      description: |-
+        `theme` replaces the whole theme. Status pages keep the colours they were given.
+
+        Needs the scope `status_pages:write` (role editor or higher).
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+        - apiToken: ['status_pages:write']
+      parameters:
+        - $ref: '#/components/parameters/org'
+        - name: id
+          in: path
+          required: true
+          description: Theme ID.
+          schema:
+            type: string
+            examples: [thm_0192f0c1a2b37c4d8e5f60718293a4b5]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThemeUpdate'
+      responses:
+        '200':
+          description: The changed theme.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SavedTheme'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteTheme
+      tags: [Status pages]
+      summary: Delete a theme
+      description: |-
+        Status pages that used it keep their colours. The default theme of the dashboard cannot be deleted (409).
+
+        Needs the scope `status_pages:write` (role editor or higher).
+      security:
+        - sessionCookie: []
+          csrfHeader: []
+        - apiToken: ['status_pages:write']
+      parameters:
+        - $ref: '#/components/parameters/org'
+        - name: id
+          in: path
+          required: true
+          description: Theme ID.
+          schema:
+            type: string
+            examples: [thm_0192f0c1a2b37c4d8e5f60718293a4b5]
+      responses:
+        '204':
+          description: Done.
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/heartbeat/{id}:
     get:
       operationId: reportHeartbeatByGet
@@ -7679,6 +7878,10 @@ components:
           default: major
         overview_layout:
           description: Dashboard layout, opaque to the server. At most 64 KiB as JSON.
+        dashboard_theme:
+          type: string
+          description: Default colours of the dashboard. Empty for the built-in ones, `preset:<name>`, or the ID of a theme.
+          default: ''
     Organisation:
       type: object
       required: [id, name, slug, created_at, role, settings]
@@ -8715,6 +8918,55 @@ components:
           type: object
           description: Absent when empty.
           additionalProperties: true
+    ThemePage:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/SavedTheme'
+        next_cursor:
+          type: [string, 'null']
+          description: Send it as `cursor` to read the next page. `null` on the last page.
+    SavedTheme:
+      type: object
+      required: [id, name, theme, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          examples: [thm_0192f0c1a2b37c4d8e5f60718293a4b5]
+        name:
+          type: string
+        theme:
+          $ref: '#/components/schemas/Theme'
+        created_at:
+          type: integer
+          description: Unix time in milliseconds.
+          format: int64
+        updated_at:
+          type: integer
+          description: Unix time in milliseconds.
+          format: int64
+    ThemeCreate:
+      type: object
+      required: [name, theme]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        theme:
+          $ref: '#/components/schemas/Theme'
+    ThemeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        theme:
+          $ref: '#/components/schemas/Theme'
     MonitorGroup:
       type: object
       required: [id, name, description, position, created_at]

@@ -102,6 +102,9 @@ pub struct OrgSettings {
     pub auto_incident_severity: IncidentSeverity,
     /// Dashboard layout: ordered widget identifiers with their sizes.
     pub overview_layout: Value,
+    /// Colours of the dashboard for everyone who has not chosen their own: empty for the built-in ones,
+    /// `preset:<name>` or the ID of a theme.
+    pub dashboard_theme: String,
 }
 
 impl Default for OrgSettings {
@@ -115,6 +118,7 @@ impl Default for OrgSettings {
             auto_resolve_incidents: true,
             auto_incident_severity: IncidentSeverity::Major,
             overview_layout: Value::Null,
+            dashboard_theme: String::new(),
         }
     }
 }

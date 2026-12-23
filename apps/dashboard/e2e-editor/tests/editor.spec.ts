@@ -199,6 +199,22 @@ test("warns about contrast and unsafe CSS", async ({ editor, page }) => {
   await expect(page.getByText("Draft saved")).toBeVisible();
 });
 
+test("saves a theme and applies it again", async ({ editor, page }) => {
+  await editor.open();
+  await page.keyboard.press("3");
+  await page.getByRole("button", { name: "Plum" }).click();
+  await page.getByRole("button", { name: "Save as theme" }).click();
+  await page.getByLabel("Name").fill("House colours");
+  await page.getByRole("button", { name: "Save theme" }).click();
+  const own = page.getByRole("button", { name: "House colours" });
+  await expect(own).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Graphite" }).click();
+  await expect(own).toHaveAttribute("aria-pressed", "false");
+  await own.click();
+  await expect(page.getByRole("button", { name: "Plum" })).toHaveAttribute("aria-pressed", "true");
+  await editor.saved();
+});
+
 test("half-typed links do not stop saving", async ({ editor, page }) => {
   await editor.open();
   await editor.click("footer");

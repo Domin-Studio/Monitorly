@@ -539,6 +539,14 @@ async fn answers_match_the_documentation() {
         }
     }
 
+    // Themes.
+    let body =
+        json!({ "name": "Night", "theme": { "mode": "dark", "colors_dark": { "accent": "#ffb000" } } });
+    let theme = id(&c.call(me, "POST ORG/themes", &[], Some(body)).await.ok());
+    c.call(me, "GET ORG/themes", &[], None).await.ok();
+    c.call(me, "GET ORG/themes/{id}", &[&theme], None).await.ok();
+    c.call(me, "PATCH ORG/themes/{id}", &[&theme], Some(json!({ "name": "Late" }))).await.ok();
+
     // Heartbeats.
     let body = json!({ "name": "Backup", "spec": { "type": "heartbeat", "interval_secs": 86_400, "grace_secs": 600, "cron": "0 3 * * *", "timezone": "Europe/Berlin" } });
     let made = c.call(me, "POST ORG/monitors", &[], Some(body)).await.ok();
@@ -687,6 +695,7 @@ async fn answers_match_the_documentation() {
         ("DELETE ORG/incidents/{id}", &incident),
         ("DELETE ORG/maintenance/{id}", &work),
         ("DELETE ORG/groups/{id}", &group),
+        ("DELETE ORG/themes/{id}", &theme),
         ("DELETE ORG/monitors/{id}", &shop),
     ] {
         assert_eq!(c.call(me, target, &[id], None).await.status, 204, "{target}");

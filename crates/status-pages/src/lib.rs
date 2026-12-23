@@ -26,4 +26,5 @@ pub use render::{
 pub use validate::{
     DataNeeds, MAX_BLOCKS, MAX_CHART_MONITORS, MAX_COLUMNS, MAX_MONITORS_PER_BLOCK, MAX_MONITORS_PER_PAGE,
     MAX_SECTIONS, check_size, data_needs, normalise, referenced_monitors, referenced_providers, validate,
+    validate_theme,
 };

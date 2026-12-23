@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
+import { defaultTheme } from "../src/editor/model/schema.ts";
 import { defaultSettings } from "../src/lib/monitors.ts";
 import type * as T from "../src/lib/types.ts";
 import {
@@ -777,6 +778,19 @@ on("POST", "ORG/deliveries/*/retry", (c) => {
   Object.assign(find(c.state.deliveries, c.params[0]), { status: "pending", last_error: null });
   c.push({ type: "changed", collection: "deliveries", id: c.params[0] });
 });
+
+crud<T.SavedTheme>(
+  "ORG/themes",
+  (s) => s.themes,
+  (body) => ({
+    id: id("thm"),
+    name: body.name,
+    theme: { ...defaultTheme(), ...body.theme },
+    created_at: Date.now(),
+    updated_at: Date.now(),
+  }),
+  { collection: "themes" },
+);
 
 // Status pages
 crud<T.StatusPage>(
