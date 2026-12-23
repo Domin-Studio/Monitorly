@@ -25,6 +25,14 @@ pub enum Scope<'a> {
 }
 
 impl Scope<'_> {
+    /// Covers so many monitors that single results are too many to read for a whole day.
+    fn is_wide(self) -> bool {
+        match self {
+            Self::Org(_) => true,
+            Self::Monitors(ids) => ids.len() > 20,
+        }
+    }
+
     fn filter(self, column: &str) -> (String, Vec<Param>) {
         match self {
             Self::Org(o) => (format!("{column} IN (SELECT id FROM monitors WHERE org_id = ?)"), params![o]),
@@ -78,7 +86,7 @@ struct Source {
     bucket_ms: Millis,
 }
 
-fn source(from: Millis, to: Millis) -> Source {
+fn source(from: Millis, to: Millis, wide: bool) -> Source {
     let span = (to - from).max(1);
     const STEPS: &[Millis] = &[
         60_000,
@@ -100,7 +108,7 @@ fn source(from: Millis, to: Millis) -> Source {
     ];
     let bucket_ms = *STEPS.iter().find(|s| span / **s <= 400).unwrap_or(&(30 * DAY));
     // Hourly rollups may be missing for old data, daily ones for the finest view.
-    if span <= 2 * DAY {
+    if span <= if wide { 6 * HOUR } else { 2 * DAY } {
         Source { raw: true, bucket_secs: 0, bucket_ms: bucket_ms.max(60_000) }
     } else if span <= 100 * DAY {
         Source { raw: false, bucket_secs: 3600, bucket_ms: bucket_ms.max(HOUR) }
@@ -143,7 +151,7 @@ pub async fn series(
     to: Millis,
     location: Option<&str>,
 ) -> Result<(Millis, Vec<SeriesPoint>)> {
-    let s = source(from, to);
+    let s = source(from, to, scope.is_wide());
     let bucket = app.db.dialect().bucket("at", s.bucket_ms);
     let (filter, mut args) = scope.filter("monitor_id");
     let mut sql = format!("{} WHERE {filter} AND at >= ? AND at < ?", select(app, &s, Some(&bucket)));
@@ -181,7 +189,7 @@ pub async fn totals(
     to: Millis,
     group: &'static str,
 ) -> Result<HashMap<String, UptimeStats>> {
-    let s = source(from, to);
+    let s = source(from, to, scope.is_wide());
     let (filter, mut args) = scope.filter("monitor_id");
     let mut sql = format!("{} WHERE {filter} AND at >= ? AND at < ?", select(app, &s, Some(group)));
     args.extend(params![from - from.rem_euclid(if s.raw { 1 } else { s.bucket_secs * 1000 }), to]);

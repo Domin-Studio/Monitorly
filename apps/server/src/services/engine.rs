@@ -522,8 +522,13 @@ async fn run_once(app: &App, m: &Monitor, location: &str) -> Option<CheckOutcome
     };
     if outcome.details.contains_key(monitorly_monitoring::LOCAL_LIMIT) {
         // Reporting this as an outage would blame healthy targets for an overloaded checker.
-        let n = app.engine.starved.fetch_add(1, Ordering::Relaxed);
-        if n.is_multiple_of(100) {
+        static LOGGED: AtomicI64 = AtomicI64::new(0);
+        app.engine.starved.fetch_add(1, Ordering::Relaxed);
+        let now = now_ms();
+        let last = LOGGED.load(Ordering::Relaxed);
+        if now - last > 60_000
+            && LOGGED.compare_exchange(last, now, Ordering::Relaxed, Ordering::Relaxed).is_ok()
+        {
             tracing::error!(%location, message = %outcome.message, "checks are skipped: this machine is out of network ports or files; use longer intervals or agents");
         }
         return None;
