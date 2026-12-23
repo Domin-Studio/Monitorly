@@ -210,3 +210,22 @@ async fn sqlite_gives_space_back() {
     let left = db.size_bytes().await.unwrap();
     assert!(full > 20_000_000 && left < full / 2, "{full} -> {left}");
 }
+
+/// A row that somebody else changed after this transaction began can still be changed.
+#[tokio::test]
+async fn transactions_see_changes_made_meanwhile() {
+    let (db, _dir) = database().await;
+    if db.dialect() == Dialect::Sqlite {
+        return; // One writer at a time.
+    }
+    let id = new_id("org");
+    let insert = "INSERT INTO orgs (id, name, slug, settings, created_at) VALUES (?, 'a', ?, '{}', 1)";
+    db.exec(insert, params![&id, &id]).await.unwrap();
+    let mut tx = db.begin().await.unwrap();
+    let name = "SELECT name FROM orgs WHERE id = ?";
+    tx.opt(name, params![&id], |r| r.text("name")).await.unwrap();
+    db.exec("UPDATE orgs SET name = 'b' WHERE id = ?", params![&id]).await.unwrap();
+    tx.exec("UPDATE orgs SET slug = ? WHERE id = ?", params![new_id("org"), &id]).await.unwrap();
+    tx.commit().await.unwrap();
+    assert_eq!(db.opt(name, params![&id], |r| r.text("name")).await.unwrap().unwrap(), "b");
+}

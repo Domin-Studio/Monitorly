@@ -223,8 +223,18 @@ fn db_error(e: sqlx::Error) -> Error {
             tracing::warn!(error = %e, "database unavailable");
             Error::Unavailable("the database is temporarily unavailable".into())
         }
+        e if is_contention(e) => {
+            tracing::warn!(error = %e, "a transaction lost against a concurrent one");
+            Error::Unavailable("something else changed the same data at this moment; try again".into())
+        }
         _ => Error::Internal(format!("database: {e}")),
     }
+}
+
+/// A deadlock or serialisation failure. The database has undone the work, so it can be repeated.
+fn is_contention(e: &sqlx::Error) -> bool {
+    let sqlx::Error::Database(d) = e else { return false };
+    matches!(d.code().as_deref(), Some("40001" | "40P01")) || d.message().contains("Record has changed since")
 }
 
 fn bind(sql: String, params: Vec<Param>) -> Query<'static, Any, AnyArguments> {
@@ -343,6 +353,17 @@ impl Db {
                 })
             });
         }
+        if dialect == Dialect::Mysql {
+            // Like PostgreSQL. The default locks gaps between rows, which invites deadlocks, and lets
+            // MariaDB refuse an update after a concurrent one ("Record has changed since last read").
+            pool = pool.after_connect(|c, _| {
+                Box::pin(async move {
+                    c.execute(sqlx::raw_sql("SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED"))
+                        .await
+                        .map(drop)
+                })
+            });
+        }
         let pool = pool.connect_with(options).await.map_err(|e| {
             tracing::error!(error = %e, "cannot connect to the database");
             Error::Unavailable(format!("cannot connect to the {} database: {}", dialect.name(), reason(&e)))
@@ -383,8 +404,16 @@ impl Db {
 
     pub async fn exec(&self, sql: &str, params: Vec<Param>) -> Result<u64> {
         let _writer = self.write_permit().await?;
-        let q = bind(self.dialect.adapt(sql), params);
-        Ok(q.execute(&self.pool).await.map_err(db_error)?.rows_affected())
+        let sql = self.dialect.adapt(sql);
+        for attempt in 1..5 {
+            match bind(sql.clone(), params.clone()).execute(&self.pool).await {
+                Err(e) if is_contention(&e) => {
+                    tokio::time::sleep(Duration::from_millis(10 * attempt)).await;
+                }
+                done => return Ok(done.map_err(db_error)?.rows_affected()),
+            }
+        }
+        Ok(bind(sql, params).execute(&self.pool).await.map_err(db_error)?.rows_affected())
     }
 
     pub async fn all<T>(

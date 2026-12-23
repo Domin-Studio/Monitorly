@@ -242,11 +242,23 @@ fn executable(_: &Path) -> Result<()> {
 }
 
 async fn version_of(exe: &Path) -> Result<Version> {
-    let run = tokio::process::Command::new(exe)
-        .arg("--version")
-        .stdin(std::process::Stdio::null())
-        .kill_on_drop(true)
-        .output();
+    let run = async {
+        loop {
+            let run = tokio::process::Command::new(exe)
+                .arg("--version")
+                .stdin(std::process::Stdio::null())
+                .kill_on_drop(true)
+                .output();
+            match run.await {
+                // A script check that starts at this moment inherits the handle used for writing the
+                // file, until it runs its own program.
+                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => {
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                }
+                done => return done,
+            }
+        }
+    };
     let out = tokio::time::timeout(Duration::from_secs(20), run).await.context("no answer in time")??;
     ensure!(out.status.success(), "it exited with {}", out.status);
     let text = String::from_utf8_lossy(&out.stdout);

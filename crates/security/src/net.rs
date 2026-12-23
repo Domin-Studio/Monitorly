@@ -25,7 +25,7 @@ pub struct NetPolicy {
 
 #[derive(Debug, Clone, thiserror::Error)]
 pub enum NetError {
-    #[error("{0} is a restricted address; allow private targets for this monitor to check it")]
+    #[error("{0} is a restricted address; an administrator has to allow private addresses here")]
     Blocked(IpAddr),
     #[error("cloud metadata address {0} can never be monitored")]
     Metadata(IpAddr),

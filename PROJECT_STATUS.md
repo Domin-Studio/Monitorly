@@ -22,7 +22,7 @@ Updated 2026-12-23. For plans, see the [roadmap](ROADMAP.md); for changes, the [
 
 ## In progress
 
-- Getting every CI job green, then publishing the plugins and the release
+- Publishing 0.1.0. The seven marketplace plugins are published already
 
 ## Remaining for later versions
 
@@ -38,6 +38,17 @@ See the [roadmap](ROADMAP.md).
 | Dashboard: unit tests, all pages in a browser, accessibility rules, visual editor | CI, Chromium only |
 | Setup, monitor, outage and status page in a browser against the real server | CI, Chromium only |
 | Container images, Compose files, systemd and Windows services | CI |
+
+## Load
+
+Measured once on a Windows 11 desktop with SQLite and a release build, against HTTP targets on the same machine:
+
+| Load | Result |
+|---|---|
+| 2,000 monitors, every 20 seconds | 96 of 100 planned checks per second, a third of a CPU core, 98 MB of memory |
+| 5,000 monitors, every 10 seconds | Not reached on Windows, which ran out of outgoing ports. Skipped checks are counted and do not report outages |
+
+There is no measurement on Linux yet.
 
 ## Not verified
 
