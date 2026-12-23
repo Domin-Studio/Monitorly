@@ -242,7 +242,7 @@ pub async fn on_event(app: &App, e: &Event) -> Result<()> {
                 }
                 let id = e.monitor.as_ref().map(|m| m.id.clone()).unwrap_or_default();
                 // A different `since` means the monitor recovered and failed again meanwhile.
-                if matches!(app2.engine.status(&id).await, Some((MonitorStatus::Down, since)) if since == e.at)
+                if matches!(app2.engine.status(&id), Some((MonitorStatus::Down, since)) if since == e.at)
                     && let Err(err) = open_automatic(&app2, &e, settings.auto_incident_severity).await
                 {
                     tracing::warn!(error = %err, "could not open an automatic incident");

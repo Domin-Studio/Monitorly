@@ -68,5 +68,4 @@ tower-http = { version = "0.7", features = ["compression-gzip", "limit", "trace"
 
 [dev-dependencies]
 tempfile.workspace = true
-hmac = "0.13"
 tokio-tungstenite.workspace = true

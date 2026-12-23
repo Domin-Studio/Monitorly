@@ -334,9 +334,7 @@ pub async fn set_enabled(
         .await?;
     let mut m = repo::monitor(&app.db, org, id).await?;
     engine::upsert(app, m.clone()).await;
-    if let Some((status, since)) = app.engine.status(id).await {
-        (m.status, m.status_since) = (status, since);
-    }
+    app.engine.refresh(&mut m);
     app.changed(org, "monitors", Some(id));
     Ok(m)
 }

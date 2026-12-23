@@ -58,7 +58,7 @@ pub async fn build(app: &App, org: &str, page_id: Option<&str>, layout: &Layout)
         out.monitors.insert(
             m.id.clone(),
             PublicMonitor {
-                status: app.engine.status(&m.id).await.map_or(m.status, |s| s.0),
+                status: app.engine.status(&m.id).map_or(m.status, |s| s.0),
                 latency_ms: m.last_latency_ms,
                 days: days
                     .iter()

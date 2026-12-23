@@ -9,6 +9,7 @@ use axum::{
     http::header,
     response::{IntoResponse, Response},
 };
+use futures_util::StreamExt;
 use monitorly_core::{
     Error, Millis, Result,
     event::Event,
@@ -53,7 +54,7 @@ pub async fn overview(State(app): State<App>, org: Org) -> ApiResult<Json<Value>
     let start = now - now.rem_euclid(HOUR) - 23 * HOUR;
     let mut rows = Vec::with_capacity(list.len());
     for m in &list {
-        let status = app.engine.status(&m.id).await.map_or(m.status, |s| s.0);
+        let status = app.engine.status(&m.id).map_or(m.status, |s| s.0);
         *counts.entry(status.as_str()).or_default() += 1;
         let bars: Vec<Option<f64>> = match periods.get(&m.id) {
             Some(ps) => {
@@ -379,7 +380,9 @@ pub async fn export(State(app): State<App>, org: Org, Query(q): Query<Range>) ->
             let _ = failed.send(Err(std::io::Error::other(e.to_string()))).await;
         }
     });
-    let stream = futures_util::stream::unfold(rx, |mut rx| async move { rx.recv().await.map(|i| (i, rx)) });
+    let stream = futures_util::stream::unfold(rx, |mut rx| async move { rx.recv().await.map(|i| (i, rx)) })
+        // The compression layer polls once more after the end.
+        .fuse();
     Ok((
         [
             (

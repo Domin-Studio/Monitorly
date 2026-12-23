@@ -60,8 +60,18 @@ pub struct Entry {
 
 type Shared = Arc<AsyncMutex<Entry>>;
 
+/// What readers see. Kept apart from [`Entry`], whose lock can be held while a dependency is checked,
+/// and ahead of the database, which receives results in batches.
+#[derive(Clone)]
+struct Live {
+    status: MonitorStatus,
+    since: Millis,
+    last: Option<(Millis, CheckOutcome)>,
+}
+
 pub struct Engine {
     entries: RwLock<HashMap<String, Shared>>,
+    live: RwLock<HashMap<String, Live>>,
     queue: Mutex<BinaryHeap<Reverse<(Millis, u64, String)>>>,
     wake: Notify,
     permits: Arc<Semaphore>,
@@ -79,6 +89,7 @@ impl Engine {
     pub fn new(concurrency: usize) -> Self {
         Self {
             entries: RwLock::default(),
+            live: RwLock::default(),
             queue: Mutex::default(),
             wake: Notify::new(),
             permits: Arc::new(Semaphore::new(concurrency)),
@@ -110,10 +121,34 @@ impl Engine {
     }
 
     /// Current status without waiting for the database writer.
-    pub async fn status(&self, id: &str) -> Option<(MonitorStatus, Millis)> {
-        let e = self.get(id)?;
-        let e = e.lock().await;
-        Some((e.effective, e.since))
+    pub fn status(&self, id: &str) -> Option<(MonitorStatus, Millis)> {
+        read(&self.live).get(id).map(|l| (l.status, l.since))
+    }
+
+    /// Brings a monitor read from the database up to date.
+    pub fn refresh(&self, m: &mut Monitor) {
+        let live = read(&self.live);
+        let Some(l) = live.get(&m.id) else { return };
+        (m.status, m.status_since) = (l.status, l.since);
+        if let Some((at, o)) = &l.last
+            && m.last_check_at.is_none_or(|t| t <= *at)
+        {
+            m.last_check_at = Some(*at);
+            m.last_latency_ms = o.latency_ms;
+            m.last_message = o.message.clone();
+            m.last_details = serde_json::to_value(&o.details).unwrap_or_default();
+        }
+    }
+
+    fn show(&self, e: &Entry, last: Option<(Millis, CheckOutcome)>) {
+        let mut live = self.live.write().unwrap_or_else(|p| p.into_inner());
+        let l = live.entry(e.monitor.id.clone()).or_insert(Live {
+            status: e.effective,
+            since: e.since,
+            last: None,
+        });
+        (l.status, l.since) = (e.effective, e.since);
+        l.last = last.or_else(|| l.last.take());
     }
 }
 
@@ -228,6 +263,7 @@ fn insert(app: &App, e: Entry, immediately: bool) {
     let id = e.monitor.id.clone();
     let due = first_due(&e, immediately);
     let generation = e.generation;
+    app.engine.show(&e, None);
     app.engine
         .entries
         .write()
@@ -294,6 +330,7 @@ pub async fn upsert(app: &App, monitor: Monitor) {
 
 pub fn remove(app: &App, id: &str) {
     app.engine.entries.write().unwrap_or_else(|p| p.into_inner()).remove(id);
+    app.engine.live.write().unwrap_or_else(|p| p.into_inner()).remove(id);
 }
 
 /// Applies the set of monitors that are under maintenance right now.
@@ -529,6 +566,7 @@ pub async fn process(app: &App, id: &str, location: &str, outcome: CheckOutcome,
         state: Some(LocationWrite { status: l.status, failures: l.failures, successes: l.successes }),
     });
     e.monitor.last_details = serde_json::to_value(&outcome.details).unwrap_or_default();
+    app.engine.show(&e, Some((at, outcome.clone())));
     let (reason, failure) =
         transition.map_or((outcome.message.clone(), outcome.failure), |t| (t.reason, t.failure));
     settle(app, &mut e, at, &reason, failure).await;
@@ -574,6 +612,7 @@ async fn settle(app: &App, e: &mut Entry, at: Millis, reason: &str, failure: Opt
             let lasted = start - e.since;
             e.effective = next;
             e.since = start;
+            app.engine.show(e, None);
             tracing::info!(monitor = %e.monitor.id, from = previous.as_str(), to = next.as_str(), reason, "status changed");
             announce(app, e, next, reason, failure, lasted).await;
         }

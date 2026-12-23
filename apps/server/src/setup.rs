@@ -43,9 +43,17 @@ pub async fn has_admin(db: &Db) -> Result<bool> {
 
 /// The router and a channel that yields the database once the wizard is finished.
 pub fn router(config: Config, vault: Vault, db: Option<Db>) -> (Router, mpsc::Receiver<Db>) {
-    let t = token::generate("setup").plain;
+    let given = config.setup_token.clone();
+    let shown = given.is_none();
+    let t = given.unwrap_or_else(|| token::generate("setup").plain);
     let url = config.public_url.clone().unwrap_or_else(|| format!("http://localhost:{}", config.bind.port()));
-    tracing::info!("Open {url}/setup to finish the installation. Setup token: {t}");
+    if shown {
+        tracing::info!("Open {url}/setup to finish the installation. Setup token: {t}");
+    } else {
+        tracing::info!(
+            "Open {url}/setup to finish the installation with the token from MONITORLY_SETUP_TOKEN"
+        );
+    }
     let (tx, rx) = mpsc::channel(1);
     let s =
         Setup { config, vault, db, token: t, limiter: RateLimiter::default(), done: Mutex::new(Some(tx)) };

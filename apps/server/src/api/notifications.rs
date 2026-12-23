@@ -457,7 +457,7 @@ fn delivery_row(r: &Row) -> Result<Delivery> {
         event_kind: r.text("event_kind")?,
         subject: r.text("subject")?,
         title: r.text("title")?,
-        status: r.text("status")?,
+        status: Some(r.text("status")?).filter(|s| s != "sending").unwrap_or_else(|| "pending".into()),
         attempts: r.int("attempts")?,
         last_error: r.opt_text("last_error")?,
         created_at: r.int("created_at")?,

@@ -72,16 +72,9 @@ pub async fn list(
     args.push((paging.limit() + 1).into());
     let mut rows = app.db.all(&sql, args, repo::monitor_row).await?;
     for m in &mut rows {
-        live_status(&app, m).await;
+        app.engine.refresh(m);
     }
     Ok(Json(paging.page(rows, |m| m.id.clone())))
-}
-
-/// The engine knows the status slightly before the database does.
-async fn live_status(app: &App, m: &mut Monitor) {
-    if let Some((status, since)) = app.engine.status(&m.id).await {
-        (m.status, m.status_since) = (status, since);
-    }
 }
 
 pub async fn show(
@@ -91,7 +84,7 @@ pub async fn show(
 ) -> ApiResult<Json<Monitor>> {
     org.require(Scope::MonitorsRead)?;
     let mut m = repo::monitor(&app.db, &org.id, &id).await?;
-    live_status(&app, &mut m).await;
+    app.engine.refresh(&mut m);
     Ok(Json(m))
 }
 
@@ -369,7 +362,7 @@ pub async fn update(
     tx.commit().await?;
     let mut m = repo::monitor(&app.db, &org.id, &id).await?;
     engine::upsert(&app, m.clone()).await;
-    live_status(&app, &mut m).await;
+    app.engine.refresh(&mut m);
     org.audit(&app.db, "monitor.updated", &id, Value::Null).await?;
     app.changed(&org.id, "monitors", Some(&id));
     app.pages.invalidate_org(&org.id);

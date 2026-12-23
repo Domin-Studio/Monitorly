@@ -108,7 +108,7 @@ async fn recover(app: &App, event: &Event) -> Result<()> {
         .all(
             &format!(
                 "SELECT dedupe_key, channel_id, rule_id, group_secs FROM deliveries WHERE org_id = ? AND subject = ? \
-                 AND event_kind IN ({marks}) AND status = 'sent' ORDER BY id DESC LIMIT 200"
+                 AND event_kind IN ({marks}) AND status IN ('sent', 'sending') ORDER BY id DESC LIMIT 200"
             ),
             args,
             |r| Ok((r.text("dedupe_key")?, r.text("channel_id")?, r.opt_text("rule_id")?, r.int("group_secs")?)),
@@ -183,6 +183,12 @@ fn due_row(r: &Row) -> Result<Due> {
 }
 
 pub async fn run(app: App) {
+    // A send interrupted by a crash is repeated: twice is better than never.
+    let reset =
+        app.db.exec("UPDATE deliveries SET status = 'pending' WHERE status = 'sending'", vec![]).await;
+    if let Err(e) = reset {
+        tracing::warn!(error = %e, "interrupted alerts could not be queued again");
+    }
     // Channels with a send in progress; a slow one must not hold up the others.
     let busy: std::sync::Arc<Mutex<HashSet<String>>> = Default::default();
     while !app.shutdown.is_cancelled() {
@@ -210,6 +216,7 @@ pub async fn run(app: App) {
             app.spawn(async move {
                 if let Err(e) = deliver(&app2, &channel, items).await {
                     tracing::warn!(error = %e, channel, "delivery failed");
+                    release(&app2, &channel).await;
                 }
                 busy.lock().unwrap_or_else(|e| e.into_inner()).remove(&channel);
             });
@@ -222,11 +229,44 @@ pub async fn run(app: App) {
     }
 }
 
+/// Queues what was claimed but not finished, once the database works again.
+async fn release(app: &App, channel: &str) {
+    let sql = "UPDATE deliveries SET status = 'pending' WHERE channel_id = ? AND status = 'sending'";
+    while app.db.exec(sql, params![channel]).await.is_err() {
+        tokio::select! {
+            () = tokio::time::sleep(Duration::from_secs(5)) => {}
+            // The next start does the same for every channel.
+            () = app.shutdown.cancelled() => return,
+        }
+    }
+}
+
+/// Marks alerts as being sent and leaves out those cancelled since they were read. A recovery that
+/// arrives from now on knows that the channel is hearing about the problem.
+async fn claim(app: &App, batch: Vec<Due>) -> Result<Vec<Due>> {
+    let mut mine = vec![];
+    for d in batch {
+        let n = app
+            .db
+            .exec(
+                "UPDATE deliveries SET status = 'sending' WHERE id = ? AND status = 'pending'",
+                params![&d.id],
+            )
+            .await?;
+        if n > 0 {
+            mine.push(d);
+        }
+    }
+    Ok(mine)
+}
+
 async fn deliver(app: &App, channel_id: &str, mut items: Vec<Due>) -> Result<()> {
     if channel_id == mail::CHANNEL {
-        for d in &items {
+        for d in items {
+            let mine = claim(app, vec![d]).await?;
+            let Some(d) = mine.first() else { continue };
             let result = mail::send_queued(app, &d.body).await;
-            finish(app, std::slice::from_ref(d), result).await?;
+            finish(app, &mine, result).await?;
             if app.shutdown.is_cancelled() {
                 break;
             }
@@ -248,7 +288,7 @@ async fn deliver(app: &App, channel_id: &str, mut items: Vec<Due>) -> Result<()>
             retryable: false,
             retry_after: None,
         };
-        return finish(app, &items, Err(gone)).await;
+        return finish(app, &claim(app, items).await?, Err(gone)).await;
     };
     let config = open_config(app, channel_id, &kind, config)?;
     let mut batches: Vec<Vec<Due>> = vec![];
@@ -262,6 +302,10 @@ async fn deliver(app: &App, channel_id: &str, mut items: Vec<Due>) -> Result<()>
         batches.extend(items.into_iter().map(|d| vec![d]));
     }
     for batch in batches {
+        let batch = claim(app, batch).await?;
+        if batch.is_empty() {
+            continue;
+        }
         let mut events = batch.iter().filter_map(|d| serde_json::from_str::<Event>(&d.body).ok());
         let Some(event) = events.next() else {
             let bad = SendError { message: "unreadable event".into(), retryable: false, retry_after: None };
@@ -349,14 +393,30 @@ async fn finish(app: &App, batch: &[Due], result: Result<(), SendError>) -> Resu
         Err(e) => {
             for d in batch {
                 let attempts = d.attempts + 1;
-                let retry = e.retryable && attempts < MAX_ATTEMPTS;
+                // Once the recovery is queued, news about the old problem would only confuse.
+                let occurrence = d.key.split(':').next().unwrap_or_default();
+                let recovery = alerts::recovery_key(&format!("{occurrence}:{}", d.channel_id));
+                let over = d.key != recovery
+                    && app
+                        .db
+                        .count(
+                            "SELECT COUNT(*) AS n FROM deliveries WHERE dedupe_key = ?",
+                            params![&recovery],
+                        )
+                        .await?
+                        > 0;
+                let status = match e.retryable && attempts < MAX_ATTEMPTS {
+                    _ if over => "cancelled",
+                    true => "pending",
+                    false => "failed",
+                };
                 let backoff =
                     Duration::from_secs(15 << attempts.min(8)).max(e.retry_after.unwrap_or_default());
                 app.db
                     .exec(
-                        "UPDATE deliveries SET status = ?, attempts = ?, last_error = ?, not_before = ? WHERE id = ? AND status = 'pending'",
+                        "UPDATE deliveries SET status = ?, attempts = ?, last_error = ?, not_before = ? WHERE id = ?",
                         params![
-                            if retry { "pending" } else { "failed" },
+                            status,
                             attempts,
                             clip(&e.message, 500),
                             now + backoff.as_millis().min(6 * 3_600_000) as i64,
@@ -374,7 +434,7 @@ async fn finish(app: &App, batch: &[Due], result: Result<(), SendError>) -> Resu
 async fn still_open(app: &App, event: &Event) -> Result<bool> {
     if let Some(m) = &event.monitor {
         use monitorly_core::model::MonitorStatus as S;
-        let bad = matches!(app.engine.status(&m.id).await, Some((S::Down | S::Degraded, _)));
+        let bad = matches!(app.engine.status(&m.id), Some((S::Down | S::Degraded, _)));
         let acknowledged = app
             .db
             .count(

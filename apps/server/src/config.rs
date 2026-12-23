@@ -15,6 +15,8 @@ pub struct Config {
     pub database_url: Option<String>,
     pub database_connections: u32,
     pub master_key: Option<String>,
+    /// Fixed setup token for unattended installations. Normally a random one is printed in the log.
+    pub setup_token: Option<String>,
     pub public_url: Option<String>,
     pub metrics_token: Option<String>,
     /// Peers whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are believed.
@@ -83,6 +85,10 @@ impl Config {
             database_url,
             database_connections: number("MONITORLY_DATABASE_CONNECTIONS", 16)?.clamp(2, 200) as u32,
             master_key: secret_var("MONITORLY_MASTER_KEY")?,
+            setup_token: match secret_var("MONITORLY_SETUP_TOKEN")? {
+                Some(t) if t.len() < 16 => bail!("MONITORLY_SETUP_TOKEN must have at least 16 characters"),
+                t => t,
+            },
             public_url: var("MONITORLY_PUBLIC_URL").map(|u| u.trim_end_matches('/').to_owned()),
             metrics_token: secret_var("MONITORLY_METRICS_TOKEN")?,
             trusted_proxies: nets("MONITORLY_TRUSTED_PROXIES")?,
