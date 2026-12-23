@@ -1,8 +1,7 @@
 //! Locale-aware dates, durations and numbers in the page's time zone.
 
-use chrono::{DateTime, Datelike, NaiveDate, TimeZone, Timelike, Utc};
-use chrono_tz::Tz;
-use monitorly_core::Millis;
+use jiff::{Timestamp, ZonedDateTime, civil::Date, tz::TimeZone};
+use monitorly_core::{Millis, time};
 
 use crate::i18n::{DAY_UNIT, MONTHS, MONTHS_SHORT, language_index};
 
@@ -10,7 +9,7 @@ pub struct Formatter {
     lang: usize,
     /// `en-US` puts the month first and uses a 12-hour clock.
     us: bool,
-    tz: Tz,
+    tz: TimeZone,
 }
 
 impl Formatter {
@@ -18,27 +17,24 @@ impl Formatter {
         Self {
             lang: language_index(language),
             us: language.eq_ignore_ascii_case("en-us"),
-            tz: timezone.parse().unwrap_or(Tz::UTC),
+            tz: time::zone(timezone).unwrap_or(TimeZone::UTC),
         }
     }
 
-    fn at(&self, ms: Millis) -> DateTime<Tz> {
-        let utc = DateTime::<Utc>::from_timestamp_millis(ms).unwrap_or_default();
+    fn at(&self, ms: Millis) -> ZonedDateTime {
         // Years far outside the calendar cannot be shifted into a time zone.
-        if (1..=9998).contains(&utc.year()) {
-            utc.with_timezone(&self.tz)
-        } else {
-            DateTime::<Utc>::default().with_timezone(&self.tz)
-        }
+        let known = time::utc(ms).is_some_and(|t| (1..=9998).contains(&t.year()));
+        let t = Timestamp::from_millisecond(if known { ms } else { 0 }).unwrap_or_default();
+        t.to_zoned_datetime(self.tz.clone())
     }
 
-    pub fn day(&self, ms: Millis) -> NaiveDate {
-        self.at(ms).date_naive()
+    pub fn day(&self, ms: Millis) -> Date {
+        self.at(ms).date()
     }
 
     /// `23 December 2026`.
-    pub fn date_long(&self, d: NaiveDate) -> String {
-        let (day, month, year) = (d.day(), MONTHS[self.lang][d.month0() as usize], d.year());
+    pub fn date_long(&self, d: Date) -> String {
+        let (day, month, year) = (d.day(), MONTHS[self.lang][d.month() as usize - 1], d.year());
         match self.lang {
             0 if self.us => format!("{month} {day}, {year}"),
             1 => format!("{day}. {month} {year}"),
@@ -49,8 +45,8 @@ impl Formatter {
     }
 
     /// `23 Dec`.
-    pub fn date_short(&self, d: NaiveDate) -> String {
-        let (day, month) = (d.day(), MONTHS_SHORT[self.lang][d.month0() as usize]);
+    pub fn date_short(&self, d: Date) -> String {
+        let (day, month) = (d.day(), MONTHS_SHORT[self.lang][d.month() as usize - 1]);
         match self.lang {
             0 if self.us => format!("{month} {day}"),
             1 => format!("{day}. {month}"),
@@ -58,10 +54,10 @@ impl Formatter {
         }
     }
 
-    fn clock(&self, t: &DateTime<Tz>) -> String {
+    fn clock(&self, t: &ZonedDateTime) -> String {
         if self.us {
-            let (pm, hour) = t.hour12();
-            format!("{hour}:{:02} {}", t.minute(), if pm { "pm" } else { "am" })
+            let hour = (t.hour() + 11) % 12 + 1;
+            format!("{hour}:{:02} {}", t.minute(), if t.hour() >= 12 { "pm" } else { "am" })
         } else {
             format!("{:02}:{:02}", t.hour(), t.minute())
         }
@@ -74,7 +70,7 @@ impl Formatter {
 
     /// `UTC`, `CET` or `UTC+03`.
     pub fn zone(&self, ms: Millis) -> String {
-        let zone = self.at(ms).format("%Z").to_string();
+        let zone = self.at(ms).strftime("%Z").to_string();
         if zone.starts_with(['+', '-']) { format!("UTC{zone}") } else { zone }
     }
 
@@ -172,10 +168,7 @@ fn unbroken(s: String) -> String {
 }
 
 pub fn iso(ms: Millis) -> String {
-    Utc.timestamp_millis_opt(ms)
-        .single()
-        .unwrap_or_default()
-        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    time::utc(ms).or_else(|| time::utc(0)).unwrap_or_default().strftime("%Y-%m-%dT%H:%M:%SZ").to_string()
 }
 
 #[cfg(test)]
@@ -186,7 +179,7 @@ mod tests {
 
     #[test]
     fn dates_follow_language_and_zone() {
-        let day = NaiveDate::from_ymd_opt(2026, 3, 1).unwrap();
+        let day = jiff::civil::date(2026, 3, 1);
         let f = |l| Formatter::new(l, "UTC").date_long(day);
         assert_eq!(f("en"), "1 March 2026");
         assert_eq!(f("en-US"), "March 1, 2026");
@@ -201,6 +194,21 @@ mod tests {
         assert_eq!(Formatter::new("en", "nonsense").zone(T), "UTC");
         assert_eq!(Formatter::new("en", "America/Sao_Paulo").zone(T), "UTC-03");
         assert!(Formatter::new("en-US", "UTC").time(T).ends_with("pm"));
+    }
+
+    #[test]
+    fn clocks_and_timestamps_keep_their_form() {
+        let us = |ms| Formatter::new("en-US", "UTC").time(ms);
+        assert_eq!(
+            [0, 11, 12, 23].map(|h| us(h * 3_600_000)),
+            ["12:00 am", "11:00 am", "12:00 pm", "11:00 pm"]
+        );
+        assert_eq!(iso(T + 999), "2026-12-23T14:05:00Z");
+        assert_eq!(iso(253_402_300_799_999), "9999-12-31T23:59:59Z");
+        assert_eq!(iso(i64::MAX), "1970-01-01T00:00:00Z");
+        assert_eq!(Formatter::new("en", "europe/warsaw").zone(T), "UTC");
+        assert_eq!(Formatter::new("en", "Asia/Kolkata").zone(T), "IST");
+        assert_eq!(Formatter::new("en", "Asia/Kathmandu").zone(T), "UTC+0545");
     }
 
     #[test]

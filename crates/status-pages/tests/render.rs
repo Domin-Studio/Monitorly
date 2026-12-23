@@ -5,6 +5,7 @@ mod common;
 use std::time::Instant;
 
 use common::{NOW, full_layout, options};
+use jiff::ToSpan;
 use monitorly_core::model::MonitorStatus;
 use monitorly_status_pages::{
     RenderOptions, atom_feed, badge_svg, data::*, normalise, overall_status, render, render_password_page,
@@ -13,15 +14,15 @@ use monitorly_status_pages::{
 use serde_json::json;
 
 fn monitor(id: &str, status: MonitorStatus) -> PublicMonitor {
-    let start = chrono::NaiveDate::from_ymd_opt(2026, 9, 25).unwrap();
+    let start = jiff::civil::date(2026, 9, 25);
     PublicMonitor {
         id: id.into(),
         name: format!("Service {id}"),
         status,
         latency_ms: Some(42.0),
-        days: (0..90)
+        days: (0..90i64)
             .map(|i| DayUptime {
-                date: (start + chrono::Days::new(i)).to_string(),
+                date: (start + i.days()).to_string(),
                 uptime_pct: (i > 9).then_some(if i == 50 { 98.0 } else { 100.0 }),
                 downtime_ms: if i == 50 { 1_728_000 } else { 0 },
             })

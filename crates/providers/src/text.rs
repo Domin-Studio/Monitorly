@@ -1,7 +1,7 @@
 //! Turns the loose text found in status feeds into plain text, times, regions and states.
 
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime};
-use monitorly_core::Millis;
+use jiff::civil::DateTime;
+use monitorly_core::{Millis, time};
 use regex::Regex;
 use serde_json::Value;
 
@@ -173,32 +173,23 @@ pub(crate) fn parse_time(s: &str) -> Option<Millis> {
     // Oracle and Azure write UTC and Z, which RFC 2822 does not know.
     let mail = |s: &str| {
         let known = s.strip_suffix(" UTC").or_else(|| s.strip_suffix(" Z")).map(|s| format!("{s} GMT"));
-        DateTime::parse_from_rfc2822(known.as_deref().unwrap_or(s))
+        time::parse_rfc2822(known.as_deref().unwrap_or(s))
     };
-    if let Ok(t) = DateTime::parse_from_rfc3339(s).or_else(|_| mail(s)) {
-        return Some(t.timestamp_millis());
+    if let Some(t) = time::parse_rfc3339(s).or_else(|| mail(s)) {
+        return Some(t);
     }
     if let Ok(n) = s.parse::<f64>() {
         return epoch(n);
     }
     let bare = s.trim_end_matches("UTC").trim_end_matches("GMT").trim_end_matches('Z').trim_end();
-    for f in ["%Y-%m-%d %H:%M:%S%.f", "%Y-%m-%dT%H:%M:%S%.f", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M"] {
-        if let Ok(t) = NaiveDateTime::parse_from_str(bare, f) {
-            return Some(t.and_utc().timestamp_millis());
-        }
-    }
-    for f in ["%Y-%m-%d %H:%M:%S%.f %z", "%Y-%m-%dT%H:%M:%S%.f%z", "%a, %d %b %Y %H:%M:%S %z"] {
-        if let Ok(t) = DateTime::parse_from_str(s, f) {
-            return Some(t.timestamp_millis());
-        }
-    }
-    Some(
-        NaiveDate::parse_from_str(bare, "%Y-%m-%d")
-            .ok()?
-            .and_time(NaiveTime::MIN)
-            .and_utc()
-            .timestamp_millis(),
-    )
+    ["%Y-%m-%d %H:%M:%S%f", "%Y-%m-%dT%H:%M:%S%f", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d"]
+        .iter()
+        .find_map(|f| time::parse(bare, f))
+        .or_else(|| {
+            ["%Y-%m-%d %H:%M:%S%f %z", "%Y-%m-%dT%H:%M:%S%f%z", "%a, %d %b %Y %H:%M:%S %z"]
+                .iter()
+                .find_map(|f| time::parse(s, f))
+        })
 }
 
 pub(crate) fn time_value(v: &Value) -> Option<Millis> {
@@ -234,8 +225,7 @@ fn stamp(s: &str) -> Option<Millis> {
     parse_time(s).or_else(|| {
         ["%B %d, %Y %H:%M", "%b %d, %Y %H:%M", "%B %d, %Y, %H:%M", "%d/%m/%Y %H:%M"]
             .iter()
-            .find_map(|f| NaiveDateTime::parse_from_str(s, f).ok())
-            .map(|t| t.and_utc().timestamp_millis())
+            .find_map(|f| time::parse(s, f))
     })
 }
 
@@ -250,25 +240,24 @@ pub(crate) fn window_in(text: &str, published: Millis) -> (Option<Millis>, Optio
 }
 
 fn range(c: &regex::Captures<'_>, published: Millis) -> Option<(Millis, Millis)> {
-    let num = |i: usize| c.get(i).and_then(|m| m.as_str().parse::<u32>().ok());
+    let num = |i: usize| c.get(i).and_then(|m| m.as_str().parse::<i8>().ok());
     let month = |i: usize| {
         let m = c.get(i)?.as_str().to_ascii_lowercase();
         let all = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-        all.iter().position(|x| *x == m).map(|p| p as u32 + 1)
+        all.iter().position(|x| *x == m).map(|p| p as i8 + 1)
     };
-    let at = |y: i32, m: u32, d: u32, h: u32, min: u32| {
-        Some(NaiveDate::from_ymd_opt(y, m, d)?.and_hms_opt(h, min, 0)?.and_utc().timestamp_millis())
-    };
+    let at =
+        |y: i16, m: i8, d: i8, h: i8, min: i8| DateTime::new(y, m, d, h, min, 0, 0).ok().map(time::from_utc);
     let (m, d) = (month(1)?, num(2)?);
-    let start_in = |y: i32| at(y, m, d, num(4)?, num(5)?);
-    let start = match num(3) {
-        Some(y) => start_in(y as i32)?,
+    let start_in = |y: i16| at(y, m, d, num(4)?, num(5)?);
+    let start = match c.get(3) {
+        Some(y) => start_in(y.as_str().parse().ok()?)?,
         None => {
-            let year = DateTime::from_timestamp_millis(published)?.year();
+            let year = time::utc(published)?.year();
             (year - 1..=year + 1).filter_map(start_in).min_by_key(|t| (t - published).abs())?
         }
     };
-    let year = DateTime::from_timestamp_millis(start)?.year();
+    let year = time::utc(start)?.year();
     let (em, ed) = (month(6).unwrap_or(m), num(7).unwrap_or(d));
     let mut end = at(year, em, ed, num(8)?, num(9)?)?;
     if end <= start {
@@ -391,7 +380,7 @@ mod tests {
     use super::*;
 
     fn t(s: &str) -> Millis {
-        DateTime::parse_from_rfc3339(s).unwrap().timestamp_millis()
+        time::parse_rfc3339(s).unwrap()
     }
 
     #[test]
@@ -428,6 +417,10 @@ mod tests {
         ] {
             assert_eq!(parse_time(s), Some(want), "{s}");
         }
+        // Used for maintenance without an end.
+        assert_eq!(parse_time("9999-12-31T23:59:59Z"), Some(253_402_300_799_000));
+        // The offset of a zone name is not guessed.
+        assert_eq!(parse_time("Tue, 19 Jan 2027 05:00:00 CET"), None);
         for s in ["", "yesterday", "12", "NaN", "-5", "2027-13-40"] {
             assert_eq!(parse_time(s), None, "{s}");
         }

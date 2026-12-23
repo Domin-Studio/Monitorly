@@ -248,7 +248,7 @@ pub async fn save_draft(
     if body.len() > MAX_LAYOUT {
         return Err(Error::field("layout", "is too large").into());
     }
-    let now = now_ms().max(b.base_updated_at + 1);
+    let now = now_ms().max(b.base_updated_at.saturating_add(1));
     let n = app
         .db
         .exec(
@@ -278,6 +278,7 @@ pub async fn preview(
     org.require(Scope::StatusPagesRead)?;
     let p = pages::get(&app, &org.id, &id).await?;
     let layout = render::normalise(b.layout)?;
+    render::check_size(&layout)?;
     let data = page_data::build(&app, &org.id, Some(&id), &layout).await?;
     let html = render::render(
         &layout,

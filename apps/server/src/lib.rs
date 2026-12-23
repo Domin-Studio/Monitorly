@@ -34,6 +34,7 @@ async fn start(config: Config, db: Db, stop: &CancellationToken) -> Result<App> 
     app.spawn(svc::events::run(app.clone(), rx.events));
     svc::plugins::start(&app).await?;
     svc::engine::load(&app, last_alive).await?;
+    svc::incidents::resume(&app, last_alive).await?;
     svc::agents::start(&app).await?;
     app.spawn(svc::engine::run_scheduler(app.clone()));
     app.spawn(svc::outbox::run(app.clone()));

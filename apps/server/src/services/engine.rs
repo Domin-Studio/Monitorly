@@ -794,6 +794,12 @@ pub struct Beat {
 }
 
 /// Applies an incoming heartbeat that the API has already authenticated and stored.
+/// Run time of a job that is finishing now: as reported, or measured since its start report.
+pub async fn run_time(app: &App, id: &str, at: Millis) -> Option<i64> {
+    let started = app.engine.get(id)?.lock().await.heartbeat.running_since?;
+    Some(at - started).filter(|d| *d >= 0)
+}
+
 pub async fn heartbeat(
     app: &App,
     id: &str,

@@ -312,8 +312,8 @@ pub(crate) fn days(n: i64) -> String {
 }
 
 pub(crate) fn date(at: Millis) -> String {
-    chrono::DateTime::from_timestamp_millis(at)
-        .map_or_else(|| "an unknown date".into(), |d| d.format("%-d %B %Y").to_string())
+    monitorly_core::time::utc(at)
+        .map_or_else(|| "an unknown date".into(), |d| d.strftime("%-d %B %Y").to_string())
 }
 
 /// Records the certificate before judging it, so that expiry is known even when verification fails.

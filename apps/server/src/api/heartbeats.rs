@@ -143,6 +143,9 @@ async fn receive(
         phase = HeartbeatPhase::Fail;
     }
     b.message = clip(&b.message, 500);
+    if b.duration_ms.is_none() && phase != HeartbeatPhase::Start {
+        b.duration_ms = engine::run_time(&app, &id, now).await;
+    }
     if phase == HeartbeatPhase::Fail
         && b.message.is_empty()
         && let Some(c) = b.exit_code

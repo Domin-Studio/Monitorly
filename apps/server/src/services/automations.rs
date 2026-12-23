@@ -169,7 +169,7 @@ fn json_text(v: &[Value]) -> String {
 async fn run_action(app: &App, org: &str, a: &Automation, action: &Action, event: &Value) -> Result<String> {
     let fill = |s: &str| template::render_event(s, event, false);
     match action {
-        Action::Http { method, url, headers, body } => {
+        Action::Http { method, url, headers, body, allow_private } => {
             let is_json = headers
                 .iter()
                 .all(|h| !h.name.eq_ignore_ascii_case("content-type") || h.value.contains("json"));
@@ -180,7 +180,7 @@ async fn run_action(app: &App, org: &str, a: &Automation, action: &Action, event
             let text = |k: &str| request[k].as_str().unwrap_or_default().to_owned();
             let url: url::Url =
                 fill(&text("url")).parse().map_err(|_| Error::invalid("the URL is not valid"))?;
-            let policy = app.settings().policy(true);
+            let policy = app.settings().policy(*allow_private);
             policy.check_url(&url).map_err(|e| Error::invalid(e.to_string()))?;
             let client = policy
                 .http_client(0)
@@ -215,19 +215,19 @@ async fn run_action(app: &App, org: &str, a: &Automation, action: &Action, event
             let channel = app
                 .db
                 .opt(
-                    "SELECT kind, config FROM channels WHERE id = ? AND org_id = ?",
+                    "SELECT kind, config, allow_private FROM channels WHERE id = ? AND org_id = ?",
                     params![channel_id, org],
-                    |r| Ok((r.text("kind")?, r.json::<Value>("config")?)),
+                    |r| Ok((r.text("kind")?, r.json::<Value>("config")?, r.bool("allow_private")?)),
                 )
                 .await?;
-            let (kind, config) = channel.ok_or(Error::NotFound("channel"))?;
+            let (kind, config, private) = channel.ok_or(Error::NotFound("channel"))?;
             let config = outbox::open_config(app, channel_id, &kind, config)?;
             let mut e = serde_json::from_value::<Event>(event.clone())
                 .unwrap_or_else(|_| Event::new(EventKind::Test, org, &format!("automation:{}", a.id), ""));
             e.title = fill(title);
             e.message = fill(message);
             let m = Message { event: e, grouped: vec![], reminder: false, instance_name: "Monitorly".into() };
-            outbox::send(app, &kind, &config, &m).await.map_err(|e| Error::invalid(e.message))?;
+            outbox::send(app, &kind, &config, private, &m).await.map_err(|e| Error::invalid(e.message))?;
             Ok("Sent".into())
         }
         Action::CreateIncident { title, message, severity } => {
@@ -305,6 +305,10 @@ async fn run_action(app: &App, org: &str, a: &Automation, action: &Action, event
                 starts_at: now,
                 ends_at: now + Millis::from(*duration_secs).max(60) * 1000,
                 recurrence: "none".into(),
+                timezone: "UTC".into(),
+                planned: (now, now),
+                repeat_day: 1,
+                origin: "automation".into(),
                 monitor_ids: monitor_ids.clone(),
                 status_page_ids: vec![],
                 notify_subscribers: false,
@@ -314,7 +318,12 @@ async fn run_action(app: &App, org: &str, a: &Automation, action: &Action, event
             Ok(format!("Started {}", m.id))
         }
         Action::Plugin { plugin_id, action, input } => {
-            app.plugins.action(plugin_id, action, input, event).await
+            let mut input = input.clone();
+            let redactor = secrets::resolve(app, org, &mut input).await?;
+            match app.plugins.action(plugin_id, action, &input, event).await {
+                Ok(m) => Ok(redactor.text(&m)),
+                Err(e) => Err(Error::invalid(redactor.text(&e.to_string()))),
+            }
         }
     }
 }

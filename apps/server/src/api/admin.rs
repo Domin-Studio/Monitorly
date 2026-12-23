@@ -49,7 +49,13 @@ pub async fn update_settings(
         serde_json::from_value(v).map_err(|e| Error::field("settings", e.to_string()))?;
     new.public_url = new.public_url.trim().trim_end_matches('/').to_owned();
     if let Some(s) = new.smtp.as_mut().filter(|s| s.password == MASK) {
-        s.password = old.smtp.as_ref().map(|o| o.password.clone()).unwrap_or_default();
+        let old = old.smtp.as_ref();
+        if old.is_some_and(|o| o.host != s.host) {
+            return Err(
+                Error::field("smtp.password", "enter the password again because the server changed").into()
+            );
+        }
+        s.password = old.map(|o| o.password.clone()).unwrap_or_default();
     }
     if let Some(s) = &new.smtp {
         Mailer::new(s)?;

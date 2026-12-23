@@ -27,11 +27,11 @@ anyhow = "1"
 async-trait = "0.1"
 base64 = "0.23"
 bytes = "1"
-chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
-chrono-tz = "0.10"
 clap = { version = "4.6", features = ["derive", "env"] }
 futures-util = "0.3"
 hex = "0.4"
+# Time zone data is bundled: containers and Windows may have none.
+jiff = { version = "1.1", default-features = false, features = ["std", "tzdb-bundle-always"] }
 regex = "1"
 # Ring is selected everywhere so builds need no NASM/CMake toolchain.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2", "json", "stream", "gzip"] }

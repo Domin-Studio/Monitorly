@@ -7,7 +7,7 @@ use base64::{Engine, engine::general_purpose::STANDARD as B64};
 use monitorly_core::{Error, Result, now_ms};
 use serde_json::{Map, Value, json};
 
-use crate::{Db, LATEST_MIGRATION, Param, params};
+use crate::{Db, LATEST_MIGRATION, Param};
 
 const FORMAT: i64 = 1;
 /// Can be rebuilt or expired, so `include_history = false` skips them.
@@ -125,11 +125,6 @@ impl Db {
         }
         tx.commit().await?;
         Ok(rows)
-    }
-
-    /// Consistent copy of a SQLite database file while the server is running.
-    pub async fn snapshot_sqlite(&self, path: &str) -> Result<()> {
-        self.exec("VACUUM INTO ?", params![path]).await.map(drop)
     }
 
     fn key_columns(&self, table: &str) -> Vec<&'static str> {

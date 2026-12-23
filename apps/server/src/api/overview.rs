@@ -68,15 +68,22 @@ pub async fn overview(State(app): State<App>, org: Org) -> ApiResult<Json<Value>
     let day = stats::combined(&app, scope, now - DAY, now).await?;
     let month = stats::combined(&app, scope, now - 30 * DAY, now).await?;
     let (_, response) = stats::series(&app, scope, now - DAY, now, None).await?;
+    // A token may be limited to monitors; it gets the rest of the page empty.
+    let incidents =
+        if org.allows(Scope::IncidentsRead) { incidents::active(&app, &org.id).await? } else { vec![] };
+    let agents =
+        if org.allows(Scope::AgentsRead) { agents::query(&app, &org.id, None).await? } else { vec![] };
+    let announcements =
+        if org.allows(Scope::ProvidersRead) { announcements(&app, &org.id).await? } else { vec![] };
     Ok(Json(json!({
         "counts": counts,
         "uptime_24h": day.uptime_pct,
         "uptime_30d": month.uptime_pct,
-        "active_incidents": incidents::active(&app, &org.id).await?,
+        "active_incidents": incidents,
         "events": events_page(&app, &org.id, None, None, &Paging { cursor: None, limit: Some(20) }).await?.data,
         "response": response,
-        "agents": agents::query(&app, &org.id, None).await?,
-        "announcements": announcements(&app, &org.id).await?,
+        "agents": agents,
+        "announcements": announcements,
         "monitors": rows,
     })))
 }
@@ -158,9 +165,9 @@ pub struct Range {
 
 impl Range {
     fn bounds(&self) -> Result<(Millis, Millis)> {
-        let to = self.to.unwrap_or_else(now_ms).min(now_ms());
+        let to = self.to.unwrap_or_else(now_ms).clamp(0, now_ms());
         let from = self.from.unwrap_or(to - 30 * DAY);
-        if from >= to || to - from > 11 * 366 * DAY {
+        if from >= to || to.checked_sub(from).is_none_or(|span| span > 11 * 366 * DAY) {
             return Err(Error::field("from", "must be before `to` and at most ten years earlier"));
         }
         Ok((from, to))
@@ -397,9 +404,7 @@ pub async fn export(State(app): State<App>, org: Org, Query(q): Query<Range>) ->
 }
 
 fn iso(ms: Millis) -> Value {
-    chrono::DateTime::from_timestamp_millis(ms)
-        .map(|d| d.to_rfc3339_opts(chrono::SecondsFormat::Millis, true))
-        .into()
+    monitorly_core::time::utc(ms).map(|d| d.strftime("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()).into()
 }
 
 async fn write_export(

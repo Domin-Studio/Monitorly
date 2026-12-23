@@ -286,17 +286,21 @@ pub async fn login(
     }
     let account = match &b.provider {
         Some(plugin) => external_account(&app, plugin, &b.email, &b.password).await?,
-        None => local_account(&app, &b).await?,
+        None => local_account(&app, &ip, &b).await?,
     };
     if account.disabled {
         return Err(ApiError::login("invalid_credentials"));
     }
     if let Some(sealed) = &account.totp {
+        // Only someone who knows the password gets here, so nobody else can cause this pause.
+        if account.locked_until > now_ms() {
+            return Err(ApiError::login("locked"));
+        }
         let Some(code) = b.code.as_deref().map(str::trim).filter(|c| !c.is_empty()) else {
             return Err(ApiError::login("totp_required"));
         };
         if !check_second_factor(&app, &account.id, sealed, account.last_step, code).await? {
-            failed_login(&app, &account).await?;
+            failed_code(&app, &account).await?;
             return Err(ApiError::login("totp_required"));
         }
     }
@@ -318,21 +322,28 @@ pub async fn login(
     Ok(([(header::SET_COOKIE, cookie)], Json(json!({ "user": user }))).into_response())
 }
 
-async fn local_account(app: &App, b: &Login) -> ApiResult<Account> {
-    let email = b.email.trim().to_lowercase();
-    app.limiter.check(&format!("login-email:{email}"), 20, MINUTE * 5)?;
+/// Failures are counted for the address typed in, whether an account exists or not, so the answer
+/// says nothing about that. They count per client address: a stranger's guesses do not lock out the
+/// owner. The higher limit for all clients together slows down guessing from many addresses.
+async fn local_account(app: &App, ip: &ClientIp, b: &Login) -> ApiResult<Account> {
+    let email = clip(&b.email.trim().to_lowercase(), 254);
+    let (here, anywhere) = (format!("login-failed:{email}|{ip}"), format!("login-failed:{email}"));
+    if app.limiter.peek(&here, 10, MINUTE * 15).and(app.limiter.peek(&anywhere, 200, MINUTE * 60)).is_err() {
+        return Err(ApiError::login("locked"));
+    }
+    let failed = || {
+        let _ = app.limiter.check(&here, 10, MINUTE * 15);
+        let _ = app.limiter.check(&anywhere, 200, MINUTE * 60);
+        Err(ApiError::login("invalid_credentials"))
+    };
     let account = app.db.opt("SELECT * FROM users WHERE email = ?", params![&email], account_row).await?;
     let Some(a) = account.filter(|a| !a.hash.is_empty()) else {
         // Costs the same as a real check, so response time does not reveal which accounts exist.
         verify_password(b.password.clone(), DUMMY_HASH.into()).await?;
-        return Err(ApiError::login("invalid_credentials"));
+        return failed();
     };
-    if a.locked_until > now_ms() {
-        return Err(ApiError::login("locked"));
-    }
     if !verify_password(b.password.clone(), a.hash.clone()).await? {
-        failed_login(app, &a).await?;
-        return Err(ApiError::login("invalid_credentials"));
+        return failed();
     }
     Ok(a)
 }
@@ -340,8 +351,8 @@ async fn local_account(app: &App, b: &Login) -> ApiResult<Account> {
 const DUMMY_HASH: &str =
     "$argon2id$v=19$m=19456,t=2,p=1$c29tZXNhbHRzb21lc2FsdA$Rf4yZ0Yd2Tz5m8T0Y1m6s0b8b3H1n3m3h8o3l0o2r5E";
 
-/// After ten failures the account pauses for a while, longer each time.
-async fn failed_login(app: &App, a: &Account) -> Result<()> {
+/// After ten wrong codes in a row the account pauses for a while, longer each time.
+async fn failed_code(app: &App, a: &Account) -> Result<()> {
     let failed = a.failed + 1;
     let lock = if failed % 10 == 0 { now_ms() + (failed / 10).min(12) * 5 * 60_000 } else { 0 };
     app.db

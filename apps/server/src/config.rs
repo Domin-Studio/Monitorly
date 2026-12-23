@@ -19,7 +19,7 @@ pub struct Config {
     pub setup_token: Option<String>,
     pub public_url: Option<String>,
     pub metrics_token: Option<String>,
-    /// Peers whose `X-Forwarded-For` and `X-Forwarded-Proto` headers are believed.
+    /// Peers whose `X-Forwarded-For` header is believed.
     pub trusted_proxies: Vec<IpNet>,
     pub tls: Option<(PathBuf, PathBuf)>,
     pub max_concurrent_checks: usize,

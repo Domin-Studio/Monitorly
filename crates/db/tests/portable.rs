@@ -195,3 +195,18 @@ async fn unreachable_database_is_reported_without_credentials() {
     .to_string();
     assert!(!e.contains("hunter2"), "{e}");
 }
+
+#[tokio::test]
+async fn sqlite_gives_space_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let url = format!("sqlite://{}/test.db", dir.path().display());
+    let db = Db::open(&url, PoolConfig::default()).await.unwrap();
+    db.migrate().await.unwrap();
+    let blob = "x".repeat(20_000_000);
+    db.exec("INSERT INTO settings (name, value) VALUES ('big', ?)", params![&blob]).await.unwrap();
+    let full = db.size_bytes().await.unwrap();
+    db.exec("DELETE FROM settings WHERE name = 'big'", vec![]).await.unwrap();
+    db.optimise().await.unwrap();
+    let left = db.size_bytes().await.unwrap();
+    assert!(full > 20_000_000 && left < full / 2, "{full} -> {left}");
+}

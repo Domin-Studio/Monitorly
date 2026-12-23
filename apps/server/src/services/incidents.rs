@@ -234,20 +234,7 @@ pub async fn on_event(app: &App, e: &Event) -> Result<()> {
             if delay <= 0 {
                 return open_automatic(app, e, settings.auto_incident_severity).await;
             }
-            let (app2, e) = (app.clone(), e.clone());
-            app.spawn(async move {
-                tokio::select! {
-                    () = tokio::time::sleep(Duration::from_millis(delay as u64)) => {}
-                    () = app2.shutdown.cancelled() => return,
-                }
-                let id = e.monitor.as_ref().map(|m| m.id.clone()).unwrap_or_default();
-                // A different `since` means the monitor recovered and failed again meanwhile.
-                if matches!(app2.engine.status(&id), Some((MonitorStatus::Down, since)) if since == e.at)
-                    && let Err(err) = open_automatic(&app2, &e, settings.auto_incident_severity).await
-                {
-                    tracing::warn!(error = %err, "could not open an automatic incident");
-                }
-            });
+            open_later(app, e.clone(), delay, settings.auto_incident_severity);
             Ok(())
         }
         EventKind::MonitorUp => {
@@ -279,6 +266,59 @@ pub async fn on_event(app: &App, e: &Event) -> Result<()> {
         }
         _ => Ok(()),
     }
+}
+
+/// Opens an incident after `delay`, if the same outage still lasts then.
+fn open_later(app: &App, e: Event, delay: Millis, severity: IncidentSeverity) {
+    let app2 = app.clone();
+    app.spawn(async move {
+        tokio::select! {
+            () = tokio::time::sleep(Duration::from_millis(delay.max(0) as u64)) => {}
+            () = app2.shutdown.cancelled() => return,
+        }
+        let id = e.monitor.as_ref().map(|m| m.id.clone()).unwrap_or_default();
+        // A different `since` means the monitor recovered and failed again meanwhile.
+        if matches!(app2.engine.status(&id), Some((MonitorStatus::Down, since)) if since == e.at)
+            && let Err(err) = open_automatic(&app2, &e, severity).await
+        {
+            tracing::warn!(error = %err, "could not open an automatic incident");
+        }
+    });
+}
+
+/// Continues waits that a restart interrupted. `last_alive` is when the server last ran.
+pub async fn resume(app: &App, last_alive: Option<Millis>) -> Result<()> {
+    let Some(last_alive) = last_alive else { return Ok(()) };
+    // A recovery during the restart is noticed by the first check, so that one gets a head start.
+    const FIRST_CHECK: Millis = 30_000;
+    let outages = app
+        .db
+        .all(
+            "SELECT e.body FROM events e JOIN monitors m ON m.id = e.monitor_id AND m.status_since = e.at \
+             WHERE m.status = 'down' AND e.kind IN ('monitor.down', 'heartbeat.missed', 'heartbeat.failed')",
+            vec![],
+            |r| r.json::<Event>("body"),
+        )
+        .await?;
+    for e in outages {
+        let Some(m) = &e.monitor else { continue };
+        let settings = repo::org_settings(&app.db, &e.org_id).await?;
+        let due = e.at + Millis::from(settings.auto_incident_delay_secs) * 1000;
+        if due <= last_alive {
+            continue;
+        }
+        let own = app
+            .db
+            .opt("SELECT settings FROM monitors WHERE id = ?", params![&m.id], |r| {
+                r.json::<MonitorSettings>("settings")
+            })
+            .await?;
+        if own.is_some_and(|o| o.auto_incidents.unwrap_or(settings.auto_incidents)) {
+            let delay = (due - now_ms()).max(FIRST_CHECK);
+            open_later(app, e, delay, settings.auto_incident_severity);
+        }
+    }
+    Ok(())
 }
 
 async fn open_automatic(app: &App, e: &Event, severity: IncidentSeverity) -> Result<()> {

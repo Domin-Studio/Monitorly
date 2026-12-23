@@ -12,7 +12,7 @@ use std::{
 };
 
 use monitorly_core::{
-    Millis, Result,
+    Error, Millis, Result,
     check::{CheckOutcome, CheckStatus, FailureKind},
     model::MonitorStatus,
     new_id,
@@ -116,8 +116,16 @@ pub async fn run(app: App, mut rx: mpsc::Receiver<Write>) {
         }
         let mut delay = Duration::from_millis(250);
         let started = std::time::Instant::now();
+        let mut attempts = 0;
         while let Err(e) = store(&app, &batch).await {
+            attempts += 1;
             tracing::warn!(error = %e, rows = batch.len(), "could not store results; retrying");
+            // The database answers but keeps refusing this batch, so something in it is at fault.
+            // It must not hold up everything behind it for ever.
+            if attempts >= 5 && !matches!(e, Error::Unavailable(_)) && app.db.ping().await.is_ok() {
+                salvage(&app, &batch).await;
+                break;
+            }
             if app.shutdown.is_cancelled() && started.elapsed() > Duration::from_secs(10) {
                 tracing::error!(rows = batch.len(), "results lost at shutdown");
                 break;
@@ -133,6 +141,22 @@ pub async fn run(app: App, mut rx: mpsc::Receiver<Write>) {
             if let Write::Flush(done) = w {
                 let _ = done.send(());
             }
+        }
+    }
+}
+
+/// Stores a refused batch piece by piece and leaves out only the entries that are refused alone.
+async fn salvage(app: &App, batch: &[Write]) {
+    let mut parts = vec![batch];
+    while let Some(part) = parts.pop() {
+        let Err(e) = store(app, part).await else { continue };
+        if part.len() > 1 {
+            let (a, b) = part.split_at(part.len() / 2);
+            // The first half is taken next, which keeps the order.
+            parts.extend([b, a]);
+        } else {
+            tracing::error!(error = %e, "discarded a result the database refuses");
+            app.writer.dropped.fetch_add(1, Ordering::Relaxed);
         }
     }
 }

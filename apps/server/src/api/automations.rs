@@ -13,7 +13,7 @@ use monitorly_core::{
         Automation, AutomationAction as Action, AutomationConfig, AutomationRun, AutomationTrigger, Page,
     },
     new_id, now_ms,
-    permission::Scope,
+    permission::{Role, Scope},
 };
 use monitorly_db::{json, params};
 use monitorly_security::token;
@@ -61,6 +61,17 @@ fn looks_secret(header: &str) -> bool {
         .any(|k| h.contains(k))
 }
 
+/// Only administrators may let requests into the private network, or change an automation that can.
+fn guard_private(org: &Org, c: &AutomationConfig) -> Result<()> {
+    let private = c.actions.iter().any(|a| matches!(a, Action::Http { allow_private: true, .. }));
+    if private && org.role < Role::Admin {
+        return Err(Error::Forbidden(
+            "only administrators can change automations that reach private addresses".into(),
+        ));
+    }
+    Ok(())
+}
+
 async fn validate(app: &App, org: &str, c: &AutomationConfig) -> Result<()> {
     automations::validate(c)?;
     for a in &c.actions {
@@ -103,9 +114,19 @@ async fn validate(app: &App, org: &str, c: &AutomationConfig) -> Result<()> {
                     .await
                     .map_err(|_| Error::field("monitor_ids", "contains an unknown monitor"))?;
             }
-            Action::Plugin { plugin_id, action, .. } => {
-                if app.plugins.config_schema(plugin_id, "action.run", Some(action)).is_none() {
-                    return Err(Error::field("action", "is not offered by an installed plugin"));
+            Action::Plugin { plugin_id, action, input } => {
+                let schema = app
+                    .plugins
+                    .config_schema(plugin_id, "action.run", Some(action))
+                    .ok_or_else(|| Error::field("action", "is not offered by an installed plugin"))?;
+                let plain = monitorly_plugins::schema::password_fields(&schema)
+                    .into_iter()
+                    .find(|f| input[f].as_str().is_some_and(|v| !v.is_empty() && !v.contains("{{secret:")));
+                if let Some(f) = plain {
+                    return Err(Error::field(
+                        &f,
+                        "store this value in the vault and enter {{secret:NAME}} here",
+                    ));
                 }
             }
             Action::CreateIncident { .. } | Action::ResolveIncident { .. } => {}
@@ -139,6 +160,7 @@ pub async fn create(
 ) -> ApiResult<(StatusCode, Json<Value>)> {
     org.require(Scope::AutomationsWrite)?;
     let config = b.config.ok_or_else(|| Error::field("config", "is required"))?;
+    guard_private(&org, &config)?;
     validate(&app, &org.id, &config).await?;
     let hook = (config.trigger == AutomationTrigger::Webhook).then(|| token::generate("mah"));
     let a = Automation {
@@ -172,6 +194,8 @@ pub async fn update(
     a.name = valid_name(&b.name.unwrap_or(a.name), 120)?;
     a.enabled = b.enabled.unwrap_or(a.enabled);
     if let Some(c) = b.config {
+        guard_private(&org, &a.config)?;
+        guard_private(&org, &c)?;
         validate(&app, &org.id, &c).await?;
         a.config = c;
     }

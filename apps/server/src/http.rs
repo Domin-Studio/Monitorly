@@ -89,6 +89,37 @@ pub fn bad_request(message: &str) -> Response {
     error_response(StatusCode::BAD_REQUEST, "bad_request", message, &BTreeMap::new())
 }
 
+fn rejection(status: StatusCode, text: &str) -> Response {
+    let (code, fallback) = match status {
+        StatusCode::PAYLOAD_TOO_LARGE => ("payload_too_large", "The request is too large"),
+        StatusCode::METHOD_NOT_ALLOWED => ("method_not_allowed", "This method is not available here"),
+        _ => ("bad_request", "The request could not be understood"),
+    };
+    error_response(status, code, if text.is_empty() { fallback } else { text }, &BTreeMap::new())
+}
+
+/// Gives errors raised by the framework, e.g. for a wrong method, the format of all other API errors.
+pub async fn json_errors(req: Request, next: Next) -> Response {
+    let api = req.uri().path().starts_with("/api/");
+    let r = next.run(req).await;
+    let plain = match r.headers().get(header::CONTENT_TYPE) {
+        Some(t) => t.as_bytes().starts_with(b"text/plain"),
+        None => r.status() == StatusCode::METHOD_NOT_ALLOWED,
+    };
+    if !(api && plain && r.status().is_client_error()) {
+        return r;
+    }
+    let (parts, body) = r.into_parts();
+    let text = axum::body::to_bytes(body, 4096).await.unwrap_or_default();
+    let mut new = rejection(parts.status, &String::from_utf8_lossy(&text));
+    for name in [header::ALLOW, header::RETRY_AFTER] {
+        if let Some(v) = parts.headers.get(&name) {
+            new.headers_mut().insert(name, v.clone());
+        }
+    }
+    new
+}
+
 /// JSON body whose rejections use the API error format.
 pub struct Body<T>(pub T);
 
@@ -98,6 +129,7 @@ impl<T: DeserializeOwned, S: Send + Sync> FromRequest<S> for Body<T> {
     async fn from_request(req: Request, state: &S) -> Result<Self, Response> {
         match Json::<T>::from_request(req, state).await {
             Ok(Json(v)) => Ok(Self(v)),
+            Err(e) if e.status() == StatusCode::PAYLOAD_TOO_LARGE => Err(rejection(e.status(), "")),
             Err(e) => Err(bad_request(&e.body_text())),
         }
     }

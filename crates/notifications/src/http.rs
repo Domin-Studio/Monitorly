@@ -166,7 +166,7 @@ fn header_pause(h: &header::HeaderMap) -> Option<Duration> {
     if let Ok(s) = v.parse::<f64>() {
         return seconds(s);
     }
-    let at = chrono::DateTime::parse_from_rfc2822(v).ok()?.timestamp_millis();
+    let at = monitorly_core::time::parse_rfc2822(v)?;
     seconds((at - monitorly_core::now_ms()).max(0) as f64 / 1000.0)
 }
 

@@ -29,7 +29,10 @@ use tower_http::compression::{
     predicate::{DefaultPredicate, NotForContentType, Predicate},
 };
 
-use crate::{http::security_headers, state::App};
+use crate::{
+    http::{json_errors, security_headers},
+    state::App,
+};
 
 fn organisation() -> Router<App> {
     Router::new()
@@ -198,6 +201,7 @@ pub fn router(app: App) -> Router {
     Router::new()
         .fallback_service(routes)
         .layer(middleware::from_fn_with_state(app, public::custom_domains))
+        .layer(middleware::from_fn(json_errors))
         .layer(middleware::from_fn(security_headers))
         .layer(
             CompressionLayer::new()

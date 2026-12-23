@@ -1,6 +1,6 @@
 use std::{
     fs::File,
-    io::{BufReader, BufWriter, IsTerminal, Write},
+    io::{BufReader, BufWriter, IsTerminal},
     path::PathBuf,
 };
 
@@ -183,10 +183,14 @@ async fn main() -> Result<()> {
                 })
                 .await?
                 .with_context(|| format!("no user has the address {email}"))?;
-            eprint!("New password: ");
-            std::io::stderr().flush()?;
-            let mut new = String::new();
-            std::io::stdin().read_line(&mut new)?;
+            // Scripts may pipe the password in; people type it without seeing it.
+            let new = if std::io::stdin().is_terminal() {
+                rpassword::prompt_password("New password: ")?
+            } else {
+                let mut line = String::new();
+                std::io::stdin().read_line(&mut line)?;
+                line
+            };
             let new = new.trim_end_matches(['\r', '\n']);
             if new.is_empty() {
                 bail!("no password was entered");

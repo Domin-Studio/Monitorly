@@ -10,14 +10,14 @@ use axum::{
     http::{HeaderMap, Method, StatusCode, Uri, header},
     response::{IntoResponse, Response},
 };
-use monitorly_core::{Error, permission::Scope};
+use monitorly_core::{Error, event::LiveMessage, now_ms, permission::Scope};
 use monitorly_db::{json, params};
 use rust_embed::RustEmbed;
 use serde::Deserialize;
 use tokio::sync::broadcast::error::RecvError;
 
 use crate::{
-    auth::{Auth, Org},
+    auth::{Auth, Credential, Org},
     http::{ApiResult, Query, bearer},
     state::App,
 };
@@ -48,6 +48,23 @@ pub async fn live(
     Ok(ws.on_upgrade(move |socket| push(app, org, socket)))
 }
 
+/// An API token only sees what its scopes would let it fetch.
+fn visible(org: &Org, m: &LiveMessage) -> bool {
+    org.allows(match m {
+        LiveMessage::MonitorResult { .. } | LiveMessage::Event { .. } => Scope::MonitorsRead,
+        LiveMessage::AgentMetrics { .. } => Scope::AgentsRead,
+        LiveMessage::Changed { collection, .. } => match collection.as_str() {
+            "agents" => Scope::AgentsRead,
+            "automations" => Scope::AutomationsRead,
+            "channels" | "deliveries" | "rules" => Scope::NotificationsRead,
+            "incidents" | "maintenance" => Scope::IncidentsRead,
+            "providers" => Scope::ProvidersRead,
+            "status-pages" => Scope::StatusPagesRead,
+            _ => Scope::MonitorsRead,
+        },
+    })
+}
+
 async fn push(app: App, org: Org, mut socket: WebSocket) {
     let mut rx = app.live.subscribe();
     let mut tick = tokio::time::interval(Duration::from_secs(30));
@@ -55,7 +72,7 @@ async fn push(app: App, org: Org, mut socket: WebSocket) {
     loop {
         tokio::select! {
             m = rx.recv() => match m {
-                Ok((id, m)) if id == org.id => {
+                Ok((id, m)) if id == org.id && visible(&org, &m) => {
                     if socket.send(Message::Text(json(&m).into())).await.is_err() {
                         return;
                     }
@@ -79,7 +96,17 @@ async fn push(app: App, org: Org, mut socket: WebSocket) {
                     .await;
                 let session = match org.auth.session() {
                     Ok(id) => app.db.count("SELECT COUNT(*) AS n FROM sessions WHERE id = ?", params![id]).await,
-                    Err(_) => Ok(1),
+                    Err(_) => match &org.auth.credential {
+                        Credential::ApiToken { id, .. } => {
+                            app.db
+                                .count(
+                                    "SELECT COUNT(*) AS n FROM api_tokens WHERE id = ? AND (expires_at IS NULL OR expires_at > ?)",
+                                    params![id, now_ms()],
+                                )
+                                .await
+                        }
+                        Credential::Session { .. } => Ok(0),
+                    },
                 };
                 if matches!((member, session), (Ok(0), _) | (_, Ok(0))) {
                     break;

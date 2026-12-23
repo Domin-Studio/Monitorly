@@ -113,7 +113,7 @@ fn judge(c: &DockerCheck, name: &str, v: &Value) -> Result<CheckOutcome> {
         (
             "started_at",
             state["StartedAt"].as_str().and_then(|s| {
-                let at = chrono::DateTime::parse_from_rfc3339(s).ok()?.timestamp_millis();
+                let at = monitorly_core::time::parse_rfc3339(s)?;
                 (at > 0).then(|| at.into())
             }),
         ),

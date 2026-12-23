@@ -1,4 +1,3 @@
-use chrono::DateTime;
 use monitorly_security::NetPolicy;
 use serde_json::{Value, json};
 use tokio::{
@@ -15,7 +14,7 @@ macro_rules! fixture {
 }
 
 fn t(s: &str) -> Millis {
-    DateTime::parse_from_rfc3339(s).unwrap().timestamp_millis()
+    monitorly_core::time::parse_rfc3339(s).unwrap()
 }
 
 /// Parses a fixture as the fetcher would at the time the fixtures were recorded.
@@ -303,6 +302,8 @@ fn webhooks() {
             "id": "lbkhbwn21v5q", "shortlink": "https://stspg.io/x",
             "incident_updates": [{ "body": "A fix is being implemented.", "created_at": "2026-05-29T21:35:21Z", "status": "identified" }] },
     });
+    let empty = JsonMapping::default();
+    assert_eq!(parse_webhook("prv_1", &hook, Some(&empty)).unwrap().len(), 1);
     let items = parse_webhook("prv_1", &hook, None).unwrap();
     assert_eq!((items[0].impact.as_str(), items[0].state.as_str()), ("critical", "active"));
     assert_eq!(items[0].body, "A fix is being implemented.");

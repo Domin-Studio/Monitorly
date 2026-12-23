@@ -640,6 +640,9 @@ pub struct CheckOutcome {
     pub details: BTreeMap<String, Value>,
 }
 
+/// No check may run for longer than this.
+const MAX_LATENCY_MS: f64 = 3_600_000.0;
+
 impl CheckOutcome {
     pub fn up(latency_ms: impl Into<Option<f64>>, message: impl Into<String>) -> Self {
         Self {
@@ -661,6 +664,20 @@ impl CheckOutcome {
 
     pub fn down(kind: FailureKind, message: impl Into<String>) -> Self {
         Self { status: CheckStatus::Down, failure: Some(kind), ..Self::up(None, message) }
+    }
+
+    /// Makes a result from an agent or a plugin safe to store: one line of text, a plausible
+    /// latency and a limited amount of detail.
+    #[must_use]
+    pub fn bounded(mut self) -> Self {
+        self.message = self.message.chars().map(|c| if c.is_control() { ' ' } else { c }).take(500).collect();
+        self.latency_ms =
+            self.latency_ms.filter(|ms| ms.is_finite() && *ms >= 0.0).map(|ms| ms.min(MAX_LATENCY_MS));
+        self.details.retain(|k, v| k.len() <= 100 && v.to_string().len() <= 16 * 1024);
+        while self.details.len() > 100 {
+            self.details.pop_last();
+        }
+        self
     }
 
     #[must_use]

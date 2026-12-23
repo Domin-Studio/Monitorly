@@ -277,12 +277,19 @@ async fn deliver(app: &App, channel_id: &str, mut items: Vec<Due>) -> Result<()>
     let channel = app
         .db
         .opt(
-            "SELECT kind, config, enabled FROM channels WHERE id = ? AND org_id = ?",
+            "SELECT kind, config, enabled, allow_private FROM channels WHERE id = ? AND org_id = ?",
             params![channel_id, &org],
-            |r| Ok((r.text("kind")?, r.json::<Value>("config")?, r.bool("enabled")?)),
+            |r| {
+                Ok((
+                    r.text("kind")?,
+                    r.json::<Value>("config")?,
+                    r.bool("enabled")?,
+                    r.bool("allow_private")?,
+                ))
+            },
         )
         .await?;
-    let Some((kind, config, true)) = channel else {
+    let Some((kind, config, true, allow_private)) = channel else {
         let gone = SendError {
             message: "the channel was removed or disabled".into(),
             retryable: false,
@@ -318,7 +325,7 @@ async fn deliver(app: &App, channel_id: &str, mut items: Vec<Due>) -> Result<()>
             reminder: batch.iter().all(|d| d.key.contains(":again")),
             instance_name: "Monitorly".into(),
         };
-        let result = send(app, &kind, &config, &message).await;
+        let result = send(app, &kind, &config, allow_private, &message).await;
         let error = result.as_ref().err().map(|e| clip(&e.message, 500));
         let failed = result.is_err();
         finish(app, &batch, result).await?;
@@ -339,7 +346,13 @@ async fn deliver(app: &App, channel_id: &str, mut items: Vec<Due>) -> Result<()>
 }
 
 /// Sends one message through a built-in channel or a plugin.
-pub async fn send(app: &App, kind: &str, config: &Value, message: &Message) -> Result<(), SendError> {
+pub async fn send(
+    app: &App,
+    kind: &str,
+    config: &Value,
+    allow_private: bool,
+    message: &Message,
+) -> Result<(), SendError> {
     if let Some(plugin) = kind.strip_prefix("plugin:") {
         return app.plugins.notify(plugin, config, message).await;
     }
@@ -351,7 +364,9 @@ pub async fn send(app: &App, kind: &str, config: &Value, message: &Message) -> R
         })?),
         _ => None,
     };
-    app.clients().notifier.send(kind, config, message, mailer.as_ref()).await
+    let clients = app.clients();
+    let notifier = if allow_private { &clients.private_notifier } else { &clients.notifier };
+    notifier.send(kind, config, message, mailer.as_ref()).await
 }
 
 async fn finish(app: &App, batch: &[Due], result: Result<(), SendError>) -> Result<()> {

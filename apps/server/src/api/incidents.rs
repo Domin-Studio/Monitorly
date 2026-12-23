@@ -311,6 +311,7 @@ pub struct MaintenanceBody {
     starts_at: Option<Millis>,
     ends_at: Option<Millis>,
     recurrence: Option<String>,
+    timezone: Option<String>,
     monitor_ids: Option<Vec<String>>,
     status_page_ids: Option<Vec<String>>,
     notify_subscribers: Option<bool>,
@@ -321,6 +322,12 @@ async fn validate_maintenance(app: &App, org: &str, m: &mut Maintenance) -> Resu
     m.title = text("title", &m.title, 255)?;
     if m.description.chars().count() > MAX_MESSAGE {
         return Err(Error::field("description", "is too long"));
+    }
+    // Outside this range (until the year 9999) dates cannot be shown.
+    for (field, at) in [("starts_at", m.starts_at), ("ends_at", m.ends_at)] {
+        if !(0..253_402_300_800_000).contains(&at) {
+            return Err(Error::field(field, "is out of range"));
+        }
     }
     if m.ends_at <= m.starts_at {
         return Err(Error::field("ends_at", "must be after the start"));
@@ -334,6 +341,7 @@ async fn validate_maintenance(app: &App, org: &str, m: &mut Maintenance) -> Resu
     if m.recurrence == "daily" && m.ends_at - m.starts_at >= 86_400_000 {
         return Err(Error::field("ends_at", "a daily window must be shorter than a day"));
     }
+    monitorly_engine::time::timezone(&m.timezone)?;
     own_targets(app, org, &m.monitor_ids, &m.status_page_ids).await
 }
 
@@ -351,12 +359,18 @@ pub async fn create_maintenance(
         starts_at: b.starts_at.ok_or_else(|| Error::field("starts_at", "is required"))?,
         ends_at: b.ends_at.ok_or_else(|| Error::field("ends_at", "is required"))?,
         recurrence: b.recurrence.unwrap_or_else(|| "none".into()),
+        timezone: b.timezone.unwrap_or_else(|| "UTC".into()),
+        planned: (0, 0),
+        repeat_day: 1,
+        origin: "manual".into(),
         monitor_ids: b.monitor_ids.unwrap_or_default(),
         status_page_ids: b.status_page_ids.unwrap_or_default(),
         notify_subscribers: b.notify_subscribers.unwrap_or(false),
         created_at: now_ms(),
     };
     validate_maintenance(&app, &org.id, &mut m).await?;
+    m.planned = (m.starts_at, m.ends_at);
+    m.repeat_day = monitorly_engine::time::month_day(m.starts_at, &m.timezone);
     if m.ends_at <= now_ms() {
         return Err(Error::field("ends_at", "must be in the future").into());
     }
@@ -380,9 +394,15 @@ pub async fn update_maintenance(
     let before = m.status;
     m.title = b.title.unwrap_or(m.title);
     m.description = b.description.unwrap_or(m.description);
+    let window = (m.starts_at, m.ends_at, m.recurrence.clone(), m.timezone.clone());
     m.starts_at = b.starts_at.unwrap_or(m.starts_at);
     m.ends_at = b.ends_at.unwrap_or(m.ends_at);
     m.recurrence = b.recurrence.unwrap_or(m.recurrence);
+    m.timezone = b.timezone.unwrap_or(m.timezone);
+    let replanned = window != (m.starts_at, m.ends_at, m.recurrence.clone(), m.timezone.clone());
+    if replanned {
+        m.planned = (m.starts_at, m.ends_at);
+    }
     m.monitor_ids = b.monitor_ids.unwrap_or(m.monitor_ids);
     m.status_page_ids = b.status_page_ids.unwrap_or(m.status_page_ids);
     m.notify_subscribers = b.notify_subscribers.unwrap_or(m.notify_subscribers);
@@ -396,6 +416,12 @@ pub async fn update_maintenance(
                 m.ends_at = now;
             }
             (S::Scheduled | S::InProgress, S::Cancelled) => {}
+            (S::InProgress, S::Scheduled) => {
+                return Err(Error::Conflict(
+                    "this maintenance has already started; move its start to plan it again".into(),
+                )
+                .into());
+            }
             _ => return Err(Error::Conflict("this maintenance is already over".into()).into()),
         }
         // Starting and completing go through the clock, which announces them and plans repeats.
@@ -408,10 +434,13 @@ pub async fn update_maintenance(
         m.status = MaintenanceStatus::Scheduled;
     }
     validate_maintenance(&app, &org.id, &mut m).await?;
+    if replanned {
+        m.repeat_day = monitorly_engine::time::month_day(m.planned.0, &m.timezone);
+    }
     app.db
         .exec(
-            "UPDATE maintenance SET title = ?, description = ?, status = ?, starts_at = ?, ends_at = ?, recurrence = ?, monitor_ids = ?, \
-             page_ids = ?, notify_subscribers = ? WHERE org_id = ? AND id = ?",
+            "UPDATE maintenance SET title = ?, description = ?, status = ?, starts_at = ?, ends_at = ?, recurrence = ?, timezone = ?, planned_start = ?, \
+             planned_end = ?, repeat_day = ?, monitor_ids = ?, page_ids = ?, notify_subscribers = ? WHERE org_id = ? AND id = ?",
             params![
                 &m.title,
                 &m.description,
@@ -419,6 +448,10 @@ pub async fn update_maintenance(
                 m.starts_at,
                 m.ends_at,
                 &m.recurrence,
+                &m.timezone,
+                m.planned.0,
+                m.planned.1,
+                m.repeat_day,
                 json(&m.monitor_ids),
                 json(&m.status_page_ids),
                 m.notify_subscribers,

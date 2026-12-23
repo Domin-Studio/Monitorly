@@ -12,9 +12,8 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
-chrono.workspace = true
-chrono-tz.workspace = true
 cssparser = "0.38"
+jiff.workspace = true
 monitorly-core.workspace = true
 pulldown-cmark = { version = "0.13", default-features = false }
 serde.workspace = true

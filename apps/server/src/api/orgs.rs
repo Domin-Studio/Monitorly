@@ -11,7 +11,7 @@ use monitorly_core::{
     new_id, now_ms,
     permission::{Role, Scope},
 };
-use monitorly_db::{json, params};
+use monitorly_db::{Tx, json, params};
 use monitorly_notifications::email_templates;
 use monitorly_security::token;
 use serde::Deserialize;
@@ -259,23 +259,35 @@ pub struct RoleOnly {
     role: Role,
 }
 
-async fn target_role(app: &App, org: &str, user: &str) -> Result<Role> {
-    app.db
-        .opt("SELECT role FROM members WHERE org_id = ? AND user_id = ?", params![org, user], |r| {
-            r.text("role")
-        })
-        .await?
-        .and_then(|r| Role::parse(&r))
-        .ok_or(Error::NotFound("member"))
+async fn target_role(tx: &mut Tx, org: &str, user: &str) -> Result<Role> {
+    tx.opt("SELECT role FROM members WHERE org_id = ? AND user_id = ?", params![org, user], |r| {
+        r.text("role")
+    })
+    .await?
+    .and_then(|r| Role::parse(&r))
+    .ok_or(Error::NotFound("member"))
 }
 
-/// An organisation always keeps at least one owner.
-async fn keep_an_owner(app: &App, org: &str) -> Result<()> {
-    let n = app
-        .db
-        .count("SELECT COUNT(*) AS n FROM members WHERE org_id = ? AND role = 'owner'", params![org])
+/// Starts a change to the members of an organisation. Changes run one after another, so two owners
+/// cannot remove each other at the same moment.
+async fn lock_members(app: &App, org: &str) -> Result<Tx> {
+    let mut tx = app.db.begin().await?;
+    tx.exec("UPDATE orgs SET name = name WHERE id = ?", params![org]).await?;
+    Ok(tx)
+}
+
+/// An organisation always keeps at least one owner. Call after the change and before the commit.
+async fn keep_an_owner(tx: &mut Tx, org: &str) -> Result<()> {
+    let owner = tx
+        .opt("SELECT user_id FROM members WHERE org_id = ? AND role = 'owner' LIMIT 1", params![org], |r| {
+            r.text("user_id")
+        })
         .await?;
-    if n > 1 { Ok(()) } else { Err(Error::Conflict("the organisation needs at least one owner".into())) }
+    if owner.is_some() {
+        Ok(())
+    } else {
+        Err(Error::Conflict("the organisation needs at least one owner".into()))
+    }
 }
 
 pub async fn update_member(
@@ -285,20 +297,19 @@ pub async fn update_member(
     Body(b): Body<RoleOnly>,
 ) -> ApiResult<StatusCode> {
     org.require(Scope::MembersWrite)?;
-    let old = target_role(&app, &org.id, &user).await?;
+    let mut tx = lock_members(&app, &org.id).await?;
+    let old = target_role(&mut tx, &org.id, &user).await?;
     // Nobody can hand out or take away more power than they hold.
     if old > org.role || b.role > org.role {
         return Err(Error::Forbidden("this role is above your own".into()).into());
     }
-    if old == Role::Owner && b.role != Role::Owner {
-        keep_an_owner(&app, &org.id).await?;
-    }
-    app.db
-        .exec(
-            "UPDATE members SET role = ? WHERE org_id = ? AND user_id = ?",
-            params![b.role.as_str(), &org.id, &user],
-        )
-        .await?;
+    tx.exec(
+        "UPDATE members SET role = ? WHERE org_id = ? AND user_id = ?",
+        params![b.role.as_str(), &org.id, &user],
+    )
+    .await?;
+    keep_an_owner(&mut tx, &org.id).await?;
+    tx.commit().await?;
     org.audit(&app.db, "member.role_changed", &user, json!({ "from": old, "to": b.role })).await?;
     Ok(StatusCode::NO_CONTENT)
 }
@@ -312,15 +323,15 @@ pub async fn remove_member(
     if !leaving {
         org.require(Scope::MembersWrite)?;
     }
-    let old = target_role(&app, &org.id, &user).await?;
+    let mut tx = lock_members(&app, &org.id).await?;
+    let old = target_role(&mut tx, &org.id, &user).await?;
     if old > org.role {
         return Err(Error::Forbidden("this role is above your own".into()).into());
     }
-    if old == Role::Owner {
-        keep_an_owner(&app, &org.id).await?;
-    }
-    app.db.exec("DELETE FROM members WHERE org_id = ? AND user_id = ?", params![&org.id, &user]).await?;
-    app.db.exec("DELETE FROM api_tokens WHERE org_id = ? AND user_id = ?", params![&org.id, &user]).await?;
+    tx.exec("DELETE FROM members WHERE org_id = ? AND user_id = ?", params![&org.id, &user]).await?;
+    tx.exec("DELETE FROM api_tokens WHERE org_id = ? AND user_id = ?", params![&org.id, &user]).await?;
+    keep_an_owner(&mut tx, &org.id).await?;
+    tx.commit().await?;
     org.audit(&app.db, "member.removed", &user, Value::Null).await?;
     Ok(StatusCode::NO_CONTENT)
 }

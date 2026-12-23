@@ -173,10 +173,9 @@ pub async fn result(
     started_at: Millis,
     outcome: CheckOutcome,
 ) -> Result<()> {
-    let mut outcome = outcome;
-    outcome.message = monitorly_db::clip(&outcome.message, 500);
-    outcome.latency_ms = outcome.latency_ms.filter(|m| m.is_finite() && *m >= 0.0);
-    let Some(late) = app.agents.complete(agent_id, task_id, monitor_id, outcome) else { return Ok(()) };
+    let Some(late) = app.agents.complete(agent_id, task_id, monitor_id, outcome.bounded()) else {
+        return Ok(());
+    };
     let now = now_ms();
     if started_at > now + 60_000 || started_at < now - 3_600_000 {
         return Ok(());
@@ -205,6 +204,9 @@ pub async fn metrics(app: &App, agent_id: &str, org: &str, mut m: HostMetrics) -
         m.at = now;
     }
     m.disks.truncate(64);
+    for d in &mut m.disks {
+        d.mount = monitorly_db::clip(&d.mount, 255);
+    }
     let body = json(&m);
     let sql = format!(
         "INSERT INTO agent_metrics (agent_id, at, metrics) VALUES (?, ?, ?){}",

@@ -248,6 +248,8 @@ pub fn parse_webhook(
     body: &Value,
     mapping: Option<&JsonMapping>,
 ) -> Result<Vec<ProviderIncident>> {
+    // The dashboard always sends a mapping; one without entries changes nothing.
+    let mapping = mapping.filter(|m| **m != JsonMapping::default());
     let drafts = if mapping.is_none() && body.get("page").is_some() {
         let none = HashMap::new();
         match body.get("incident") {

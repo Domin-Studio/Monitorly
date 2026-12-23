@@ -4,7 +4,7 @@
 
 use std::{collections::BTreeMap, error::Error, fs, path::PathBuf};
 
-use chrono::{DateTime, Days};
+use jiff::ToSpan;
 use monitorly_core::model::MonitorStatus;
 use monitorly_status_pages::{
     MessageOptions, RenderOptions, badge_svg, data::*, normalise, render, render_message_page,
@@ -32,13 +32,13 @@ fn monitor(
     from: usize,
 ) -> PublicMonitor {
     let seed = id.bytes().fold(7u64, |a, b| a.wrapping_mul(31).wrapping_add(b.into()));
-    let today = DateTime::from_timestamp_millis(NOW).unwrap_or_default().date_naive();
+    let today = monitorly_core::time::utc(NOW).unwrap_or_default().date();
     let days: Vec<DayUptime> = (0..365)
         .map(|i| {
             let ago = 364 - i;
             let down = bad.iter().find(|(d, _)| *d == ago).map_or(0, |(_, m)| m * 60_000);
             DayUptime {
-                date: today.checked_sub_days(Days::new(ago as u64)).unwrap_or(today).to_string(),
+                date: today.checked_sub((ago as i64).days()).unwrap_or(today).to_string(),
                 uptime_pct: (ago < from).then(|| 100.0 - down as f64 / 864_000.0),
                 downtime_ms: down,
             }

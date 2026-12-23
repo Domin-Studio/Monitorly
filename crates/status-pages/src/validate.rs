@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
-use monitorly_core::{Error, Result};
+use monitorly_core::{Error, Result, time::zone};
 use serde_json::Value;
 
 use crate::{
@@ -18,6 +18,8 @@ pub const MAX_SECTIONS: usize = 60;
 pub const MAX_COLUMNS: usize = 4;
 pub const MAX_BLOCKS: usize = 300;
 pub const MAX_MONITORS_PER_BLOCK: usize = 300;
+/// Every row carries up to ninety bars, so this bounds the size of the page.
+pub const MAX_MONITORS_PER_PAGE: usize = 1_000;
 /// More lines than this cannot be told apart in one chart.
 pub const MAX_CHART_MONITORS: usize = 6;
 const MAX_LINKS: usize = 20;
@@ -111,6 +113,38 @@ impl Checker {
         }
     }
 
+    fn finish(self) -> Result<()> {
+        match self.first {
+            None => Ok(()),
+            Some(message) => Err(Error::Validation { message, fields: self.fields }),
+        }
+    }
+
+    fn size(&mut self, layout: &Layout) {
+        self.count("sections", layout.sections.len(), MAX_SECTIONS);
+        let blocks = || layout.sections.iter().flat_map(|s| &s.columns).flat_map(|c| &c.blocks);
+        if blocks().count() > MAX_BLOCKS {
+            self.fail("sections", format!("the page must have at most {MAX_BLOCKS} blocks"));
+        }
+        let shown: usize = blocks()
+            .map(|b| match &b.kind {
+                BlockKind::MonitorList { monitors, .. } => monitors.len(),
+                BlockKind::ServiceGroups { groups, .. } => groups.iter().map(|g| g.monitors.len()).sum(),
+                BlockKind::UptimeStats { monitors, .. } => monitors.len(),
+                // A chart holds far more points than a row has bars.
+                BlockKind::ResponseChart { monitors, .. } => monitors.len() * 5,
+                BlockKind::IncidentHistory { .. } => 5,
+                _ => 0,
+            })
+            .sum();
+        if shown > MAX_MONITORS_PER_PAGE {
+            self.fail(
+                "sections",
+                format!("the page shows too many monitors; at most {MAX_MONITORS_PER_PAGE} rows fit"),
+            );
+        }
+    }
+
     fn monitor(&mut self, field: &str, id: &str) {
         if !valid_id(id) {
             self.fail(field, "is not a valid monitor");
@@ -191,6 +225,14 @@ impl Palette {
 
 /// Checks every limit. The error lists each offending field by path, for example
 /// `sections[0].columns[1].blocks[2].props.url`.
+/// Only the limits on the amount of content. Drafts may be incomplete, but not arbitrarily large:
+/// a short document can repeat a monitor thousands of times.
+pub fn check_size(layout: &Layout) -> Result<()> {
+    let mut c = Checker::default();
+    c.size(layout);
+    c.finish()
+}
+
 pub fn validate(layout: &Layout) -> Result<()> {
     let mut c = Checker::default();
     let theme = &layout.theme;
@@ -216,15 +258,11 @@ pub fn validate(layout: &Layout) -> Result<()> {
     if s.language.len() > 35 || !s.language.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
         c.fail("settings.language", "must be a language code such as en or de");
     }
-    if !s.timezone.is_empty() && s.timezone.parse::<chrono_tz::Tz>().is_err() {
+    if !s.timezone.is_empty() && zone(&s.timezone).is_none() {
         c.fail("settings.timezone", "must be a time zone such as Europe/London");
     }
 
-    c.count("sections", layout.sections.len(), MAX_SECTIONS);
-    let blocks: usize = layout.sections.iter().flat_map(|s| &s.columns).map(|c| c.blocks.len()).sum();
-    if blocks > MAX_BLOCKS {
-        c.fail("sections", format!("the page must have at most {MAX_BLOCKS} blocks"));
-    }
+    c.size(layout);
     let mut ids = HashSet::new();
     let mut id = |c: &mut Checker, field: &str, id: &str| {
         if !valid_id(id) {
@@ -254,10 +292,7 @@ pub fn validate(layout: &Layout) -> Result<()> {
             }
         }
     }
-    match c.first {
-        None => Ok(()),
-        Some(message) => Err(Error::Validation { message, fields: c.fields }),
-    }
+    c.finish()
 }
 
 fn block_props(c: &mut Checker, path: &str, kind: &BlockKind) {
@@ -409,7 +444,7 @@ pub fn normalise(mut value: Value) -> Result<Layout> {
     repair_palette(&mut t.colors, Palette::light());
     repair_palette(&mut t.colors_dark, Palette::dark());
     repair_background(&mut t.background);
-    if !layout.settings.timezone.is_empty() && layout.settings.timezone.parse::<chrono_tz::Tz>().is_err() {
+    if !layout.settings.timezone.is_empty() && zone(&layout.settings.timezone).is_none() {
         layout.settings.timezone.clear();
     }
     for section in &mut layout.sections {

@@ -35,6 +35,22 @@ fn is_reference(value: &str) -> bool {
     value.contains("{{secret:") || value.contains("{{ secret:")
 }
 
+/// Fields of a spec that belong in the vault. A plugin declares its own in the configuration schema.
+fn sensitive<'a>(app: &App, spec: &'a mut CheckSpec) -> Vec<(String, &'a mut String)> {
+    let CheckSpec::Plugin(p) = spec else { return spec.sensitive_fields_mut() };
+    let schema = app.plugins.config_schema(&p.plugin_id, "monitor.check", None).unwrap_or_default();
+    let names = monitorly_plugins::schema::password_fields(&schema);
+    let Some(config) = p.config.as_object_mut() else { return vec![] };
+    config
+        .iter_mut()
+        .filter(|(k, _)| names.contains(k))
+        .filter_map(|(k, v)| match v {
+            Value::String(s) => Some((k.clone(), s)),
+            _ => None,
+        })
+        .collect()
+}
+
 /// Moves plaintext credentials of a spec into the vault and replaces them with references.
 pub async fn store_spec(
     app: &App,
@@ -44,7 +60,7 @@ pub async fn store_spec(
     spec: &mut CheckSpec,
 ) -> Result<()> {
     let now = now_ms();
-    for (label, value) in spec.sensitive_fields_mut() {
+    for (label, value) in sensitive(app, spec) {
         if value.is_empty() || is_reference(value) {
             continue;
         }
@@ -134,7 +150,7 @@ pub async fn resolve_spec(app: &App, org: &str, spec: &CheckSpec) -> Result<(Che
     let mut redactor = resolve(app, org, &mut v).await?;
     let mut spec: CheckSpec = serde_json::from_value(v).map_err(|e| Error::Internal(e.to_string()))?;
     // Unsaved specs may carry plaintext credentials.
-    for (_, value) in spec.sensitive_fields_mut() {
+    for (_, value) in sensitive(app, &mut spec) {
         redactor.add(value);
     }
     Ok((spec, redactor))

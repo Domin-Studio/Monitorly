@@ -540,7 +540,7 @@ async fn automations_react_to_events_and_webhooks() {
     let http = |auth: &str| {
         json!({ "kind": "http", "method": "POST", "url": sink.url,
         "headers": [{ "name": "Authorization", "value": auth }],
-        "body": "{\"what\":\"{{event.title}}\",\"x\":\"{{event.data.x}}\"}" })
+        "body": "{\"what\":\"{{event.title}}\",\"x\":\"{{event.data.x}}\"}", "allow_private": true })
     };
     let make = |trigger: Value, auth: &str| json!({ "name": "Restart", "config": { "trigger": trigger, "actions": [http(auth)] } });
     let r = w.owner.post("ORG/automations", make(json!({ "kind": "webhook" }), "Bearer plain")).await;

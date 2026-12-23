@@ -428,6 +428,17 @@ pub struct Maintenance {
     pub ends_at: Millis,
     /// `none`, `daily`, `weekly` or `monthly`.
     pub recurrence: String,
+    /// Repetitions keep the local time in this zone when the clocks change.
+    pub timezone: String,
+    /// The window as planned. Starting early or ending early moves this occurrence, not later ones.
+    #[serde(skip)]
+    pub planned: (Millis, Millis),
+    /// Day of the month for monthly repetition, kept through shorter months.
+    #[serde(skip)]
+    pub repeat_day: i64,
+    /// `manual` or `automation`.
+    #[serde(skip)]
+    pub origin: String,
     pub monitor_ids: Vec<String>,
     pub status_page_ids: Vec<String>,
     pub notify_subscribers: bool,
@@ -438,11 +449,14 @@ pub struct Maintenance {
 pub struct NotificationChannel {
     pub id: String,
     pub name: String,
-    /// `email`, `discord`, `telegram`, `slack`, `teams`, `webhook`, `http` or `plugin:<id>`.
+    /// `email`, `discord`, `slack`, `teams`, `telegram`, `mattermost`, `ntfy`, `gotify`, `pushover`,
+    /// `pagerduty`, `webhook`, `http` or `plugin:<id>`.
     pub kind: String,
     /// Sensitive fields are returned as the mask.
     pub config: Value,
     pub enabled: bool,
+    /// Lets the channel reach private addresses. Only administrators can switch this on.
+    pub allow_private: bool,
     pub created_at: Millis,
     pub last_success_at: Option<Millis>,
     pub last_error: Option<String>,
@@ -710,15 +724,47 @@ pub struct AutomationCondition {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum AutomationAction {
-    Http { method: String, url: String, headers: Vec<crate::check::Header>, body: String },
-    Notify { channel_id: String, title: String, message: String },
-    CreateIncident { title: String, message: String, severity: IncidentSeverity },
-    ResolveIncident { message: String },
-    PauseMonitors { monitor_ids: Vec<String> },
-    ResumeMonitors { monitor_ids: Vec<String> },
-    RunChecks { monitor_ids: Vec<String> },
-    StartMaintenance { monitor_ids: Vec<String>, title: String, duration_secs: u32 },
-    Plugin { plugin_id: String, action: String, input: Value },
+    Http {
+        method: String,
+        url: String,
+        headers: Vec<crate::check::Header>,
+        body: String,
+        /// Lets the request reach private addresses. Only administrators can switch this on.
+        #[serde(default)]
+        allow_private: bool,
+    },
+    Notify {
+        channel_id: String,
+        title: String,
+        message: String,
+    },
+    CreateIncident {
+        title: String,
+        message: String,
+        severity: IncidentSeverity,
+    },
+    ResolveIncident {
+        message: String,
+    },
+    PauseMonitors {
+        monitor_ids: Vec<String>,
+    },
+    ResumeMonitors {
+        monitor_ids: Vec<String>,
+    },
+    RunChecks {
+        monitor_ids: Vec<String>,
+    },
+    StartMaintenance {
+        monitor_ids: Vec<String>,
+        title: String,
+        duration_secs: u32,
+    },
+    Plugin {
+        plugin_id: String,
+        action: String,
+        input: Value,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

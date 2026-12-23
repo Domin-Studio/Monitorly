@@ -13,7 +13,7 @@ async fn webhook(owner: &User, sink: &Site, events: Option<Value>) -> String {
     let c = owner
         .post(
             "ORG/channels",
-            json!({ "name": "Ops", "kind": "webhook", "config": { "url": sink.url, "signing_secret": "whsec-very-secret" }, "enabled": true }),
+            json!({ "name": "Ops", "kind": "webhook", "config": { "url": sink.url, "signing_secret": "whsec-very-secret" }, "enabled": true, "allow_private": true }),
         )
         .await
         .ok();
@@ -211,6 +211,65 @@ async fn maintenance_hides_failures_and_alerts() {
     eventually("the real status shows", 20, || async { w.owner.status(&id).await == "down" }).await;
     eventually("the alert arrives", 20, || async { sink.count() == 1 }).await;
     w.server.stop().await;
+}
+
+/// Ending one occurrence early must not move or shorten the next, and an automation that reacts to
+/// maintenance must not trigger itself.
+#[tokio::test(flavor = "multi_thread")]
+async fn maintenance_repeats_as_planned() {
+    const DAY: i64 = 86_400_000;
+    let w = world().await;
+    let site = Site::start().await;
+    let id = w.owner.http_monitor("Shop", &site.url, json!({})).await;
+    let action =
+        json!({ "kind": "start_maintenance", "monitor_ids": [&id], "title": "Echo", "duration_secs": 3600 });
+    let trigger = json!({ "kind": "event", "events": ["maintenance.started"] });
+    let echo = json!({ "name": "Echo", "config": { "trigger": trigger, "actions": [action] } });
+    w.owner.post("ORG/automations", echo).await.ok();
+    let start = monitorly_core::now_ms() - 60_000;
+    let plan = json!({ "title": "Backup window", "starts_at": start, "ends_at": start + 7_200_000,
+        "recurrence": "daily", "timezone": "UTC", "monitor_ids": [&id] });
+    let mut odd = plan.clone();
+    odd["timezone"] = json!("Mars/Olympus");
+    w.owner.post("ORG/maintenance", odd).await.fails(422, "validation_failed");
+    let m = w.owner.post("ORG/maintenance", plan).await.ok();
+    let list = || async { w.owner.get("ORG/maintenance").await.ok()["data"].as_array().unwrap().clone() };
+    let titled = |all: &[Value], t: &str| all.iter().filter(|m| m["title"] == t).cloned().collect::<Vec<_>>();
+    eventually("the automation starts its own", 20, || async { titled(&list().await, "Echo").len() == 1 })
+        .await;
+    let path = format!("ORG/maintenance/{}", m["id"].as_str().unwrap());
+    w.owner.patch(&path, json!({ "status": "completed" })).await.ok();
+    eventually("the next is planned", 20, || async { titled(&list().await, "Backup window").len() == 2 })
+        .await;
+    let all = list().await;
+    let next = all.iter().find(|m| m["title"] == "Backup window" && m["status"] == "scheduled").unwrap();
+    assert_eq!(next["starts_at"], start + DAY);
+    assert_eq!(next["ends_at"], start + DAY + 7_200_000);
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    assert_eq!(titled(&list().await, "Echo").len(), 1, "it does not react to itself");
+    w.server.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_restart_does_not_forget_a_waiting_incident() {
+    let w = world().await;
+    let site = Site::start().await;
+    w.owner
+        .patch("ORG", json!({ "settings": { "auto_incidents": true, "auto_incident_delay_secs": 10 } }))
+        .await
+        .ok();
+    let id = w.owner.http_monitor("Shop", &site.url, json!({})).await;
+    w.owner.check_until(&id, "up").await;
+    site.set(500);
+    w.owner.check_until(&id, "down").await;
+    let config = w.server.stop().await;
+    let server = Instance::start(config).await;
+    wait_ready(&server.url).await;
+    let owner = User { base: server.url.clone(), ..w.owner.clone() };
+    let count = || async { owner.get("ORG/incidents").await.ok()["data"].as_array().unwrap().len() };
+    assert_eq!(count().await, 0);
+    eventually("the incident is opened", 60, || async { count().await == 1 }).await;
+    server.stop().await;
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -508,4 +567,78 @@ async fn a_slow_target_does_not_hold_up_the_others() {
     let m = w.owner.get(&format!("ORG/monitors/{hang}")).await.ok();
     assert!(m["last_message"].as_str().unwrap().contains("Timed out"), "{m}");
     w.server.stop().await;
+}
+
+/// An agent is another machine and may send anything. One bad answer must not stop the storage of
+/// everybody's results.
+#[tokio::test(flavor = "multi_thread")]
+async fn nonsense_from_an_agent_is_contained() {
+    let w = world().await;
+    let site = Site::start().await;
+    let a = w.owner.post("ORG/agents", json!({ "name": "Odd", "location": "Nowhere" })).await.ok();
+    let (aid, token) = (a["agent"]["id"].as_str().unwrap(), a["token"].as_str().unwrap());
+    let mut agent = FakeAgent::connect(&w.server, token).await.unwrap();
+    let odd = w.owner.http_monitor("Odd", &site.url, json!({ "locations": [aid] })).await;
+    let task = agent.next().await;
+    let huge = "x".repeat(200_000);
+    let r = json!({ "type": "result", "task_id": task["task_id"], "monitor_id": odd,
+        "started_at": monitorly_core::now_ms(),
+        "outcome": { "status": "down", "latency_ms": 1e308, "message": "bad\u{0}\nmessage", "failure": "timeout",
+            "details": { "nul\u{0}": "a\u{0}b", "huge": huge } } });
+    agent.socket.send(Message::text(r.to_string())).await.unwrap();
+    let results = format!("ORG/monitors/{odd}/results");
+    eventually("the odd result is stored", 20, || async {
+        !w.owner.get(&results).await.ok()["data"].as_array().unwrap().is_empty()
+    })
+    .await;
+    let r = w.owner.get(&results).await.ok()["data"][0].clone();
+    assert_eq!(r["message"], "bad  message");
+    assert_eq!(r["latency_ms"], 3_600_000.0);
+    assert!(r["details"]["huge"].is_null());
+    let good = w.owner.http_monitor("Good", &site.url, json!({})).await;
+    w.owner.check_until(&good, "up").await;
+    eventually("others are stored too", 20, || async {
+        !w.owner.get(&format!("ORG/monitors/{good}/results")).await.ok()["data"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    })
+    .await;
+    w.server.stop().await;
+}
+
+/// Only a server database checks the length of a column, so SQLite stores both.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_refused_result_does_not_hold_up_the_rest() {
+    use monitorly_core::check::CheckOutcome;
+    use monitorly_server::{
+        services::writer::{self, Write},
+        state::App,
+    };
+    let dir = tempfile::tempdir().unwrap();
+    let url = new_database(dir.path()).await;
+    let config = config(dir.path(), Some(url.clone()));
+    let db = monitorly_db::Db::open(&url, Default::default()).await.unwrap();
+    let (app, rx) = App::new(config, db.clone(), Default::default()).await.unwrap();
+    let task = tokio::spawn(writer::run(app.clone(), rx.writes));
+    for i in 0..9 {
+        let monitor_id = if i == 4 { "m".repeat(100) } else { format!("mon_{i}") };
+        app.writer.result(Write::Result {
+            monitor_id,
+            location: "server".into(),
+            at: 1_000_000 + i,
+            outcome: CheckOutcome::up(1.0, "ok"),
+            state: None,
+        });
+    }
+    eventually("the others are stored", 60, || async {
+        db.count("SELECT COUNT(*) AS n FROM check_results WHERE monitor_id LIKE 'mon_%'", vec![])
+            .await
+            .unwrap()
+            == 8
+    })
+    .await;
+    let dropped = app.writer.dropped.load(std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(dropped, u64::from(!url.starts_with("sqlite")));
+    task.abort();
 }

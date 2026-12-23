@@ -264,7 +264,7 @@ impl Plugins {
     pub async fn check(&self, c: &PluginCheck, timeout: Duration) -> CheckOutcome {
         let input = json!({ "config": c.config, "timeout_ms": timeout.as_millis() as u64 });
         match self.call(&c.plugin_id, "monitor.check", input, timeout).await {
-            Ok(v) => serde_json::from_value(v).unwrap_or_else(|_| {
+            Ok(v) => serde_json::from_value(v).map(CheckOutcome::bounded).unwrap_or_else(|_| {
                 CheckOutcome::down(FailureKind::Internal, "The plugin returned an invalid result")
             }),
             Err(CallError::Timeout) => CheckOutcome::down(FailureKind::Timeout, "The plugin check timed out"),

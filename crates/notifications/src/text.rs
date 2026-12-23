@@ -1,6 +1,5 @@
 //! Wording and text handling shared by all platforms.
 
-use chrono::DateTime;
 use monitorly_core::{
     Millis,
     event::{Event, EventKind, Severity},
@@ -69,8 +68,7 @@ pub(crate) fn label(kind: EventKind) -> &'static str {
 }
 
 pub(crate) fn time(at: Millis) -> String {
-    DateTime::from_timestamp_millis(at)
-        .map_or_else(String::new, |t| t.format("%-d %b %Y, %H:%M UTC").to_string())
+    monitorly_core::time::utc(at).map_or_else(String::new, |t| t.strftime("%-d %b %Y, %H:%M UTC").to_string())
 }
 
 pub(crate) fn headline(m: &Message) -> String {

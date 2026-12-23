@@ -9,6 +9,7 @@ use std::{
 use monitorly_core::{
     Millis,
     check::{CheckOutcome, CheckStatus, DomainCheck, FailureKind},
+    time,
 };
 use serde_json::Value;
 
@@ -54,16 +55,11 @@ fn host(s: &str) -> String {
 }
 
 fn timestamp(s: &str) -> Option<Millis> {
-    use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime};
     let s = s.trim();
-    DateTime::parse_from_rfc3339(s)
-        .map(|d| d.timestamp_millis())
+    time::parse_rfc3339(s)
         // Some registries omit the time zone or the time.
-        .or_else(|_| {
-            NaiveDateTime::parse_from_str(s, "%Y-%m-%dT%H:%M:%S%.f").map(|d| d.and_utc().timestamp_millis())
-        })
-        .or_else(|_| s.parse::<NaiveDate>().map(|d| d.and_time(NaiveTime::MIN).and_utc().timestamp_millis()))
-        .ok()
+        .or_else(|| time::parse(s, "%Y-%m-%dT%H:%M:%S%f"))
+        .or_else(|| time::parse(s, "%Y -%m -%d "))
 }
 
 impl Registration {
@@ -249,12 +245,12 @@ mod tests {
     use crate::{CheckContext, Checker, Inner, LocalAccess};
 
     fn record(days: i64) -> Value {
-        let at = chrono::DateTime::from_timestamp_millis(now_ms() + days * 86_400_000 + 60_000).unwrap();
+        let at = time::rfc3339(now_ms() + days * 86_400_000 + 60_000).unwrap();
         json!({
             "objectClassName": "domain",
             "events": [
                 {"eventAction": "registration", "eventDate": "1995-08-14T04:00:00Z"},
-                {"eventAction": "expiration", "eventDate": at.to_rfc3339()},
+                {"eventAction": "expiration", "eventDate": at},
             ],
             "entities": [
                 {"roles": ["abuse"], "vcardArray": ["vcard", [["fn", {}, "text", "Abuse desk"]]]},
@@ -263,6 +259,20 @@ mod tests {
             "nameservers": [{"ldhName": "NS1.EXAMPLE.NET"}, {"ldhName": "ns2.example.net."}],
             "status": ["client transfer prohibited"],
         })
+    }
+
+    #[test]
+    fn registry_dates_may_lack_the_zone_or_the_time() {
+        for s in ["2027-01-19T00:00:00Z", " 2027-01-19T01:00:00+01:00", "2027-01-19T00:00:00.0", "2027-01-19"]
+        {
+            assert_eq!(timestamp(s), Some(1_800_316_800_000), "{s}");
+        }
+        assert_eq!(timestamp("9999-12-31T23:59:59Z"), Some(253_402_300_799_000));
+        for s in ["", "never", "2027-02-30", "20270119", "2027-01-19T00:00"] {
+            assert_eq!(timestamp(s), None, "{s}");
+        }
+        assert_eq!(net::date(253_402_300_799_000), "31 December 9999");
+        assert_eq!(net::date(i64::MAX), "an unknown date");
     }
 
     /// Serves the bootstrap file and a few registrations; returns a checker that uses it and a counter.

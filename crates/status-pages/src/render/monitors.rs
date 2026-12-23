@@ -2,7 +2,6 @@
 
 use std::{collections::HashMap, fmt::Write};
 
-use chrono::NaiveDate;
 use monitorly_core::model::MonitorStatus;
 
 use super::{Cx, icons::reference, tone, worst};
@@ -183,9 +182,9 @@ fn span(cx: &Cx, days: &[DayUptime], dates: &mut Dates) -> String {
         if let Some(text) = dates.get(&d.date) {
             return text.clone();
         }
-        let text = match NaiveDate::parse_from_str(&d.date, "%Y-%m-%d") {
-            Ok(day) => cx.f.date_short(day),
-            Err(_) => esc(&d.date),
+        let text = match monitorly_core::time::parse_date(&d.date) {
+            Some(day) => cx.f.date_short(day),
+            None => esc(&d.date),
         };
         dates.insert(d.date.clone(), text.clone());
         text

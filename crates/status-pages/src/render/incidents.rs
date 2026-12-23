@@ -2,7 +2,7 @@
 
 use std::fmt::Write;
 
-use chrono::{Days, NaiveDate};
+use jiff::{ToSpan, civil::Date};
 use monitorly_core::Millis;
 
 use super::{Cx, icons::reference, in_progress, is_active};
@@ -126,10 +126,10 @@ pub fn active(cx: &Cx, title: &str, show_empty: bool) -> Option<String> {
 }
 
 pub fn history(cx: &Cx, title: &str, days: u16, show_empty_days: bool) -> String {
-    let days = days.clamp(1, 365);
+    let days = i64::from(days.clamp(1, 365));
     let now = cx.now();
     let today = cx.f.day(now);
-    let first = today.checked_sub_days(Days::new(u64::from(days) - 1)).unwrap_or(NaiveDate::MIN);
+    let first = today.checked_sub((days - 1).days()).unwrap_or(Date::MIN);
     // An open incident already has a prominent place when the page includes that block.
     let elsewhere =
         super::layout_blocks(cx.layout).any(|b| matches!(b.kind, BlockKind::ActiveIncidents { .. }));
@@ -152,8 +152,8 @@ pub fn history(cx: &Cx, title: &str, days: u16, show_empty_days: bool) -> String
         _ = write!(out, "<p class=\"none\">{}</p>", fill(cx.l.no_incidents_days, days));
         return out;
     }
-    let dates: Vec<NaiveDate> = if show_empty_days {
-        (0..u64::from(days)).filter_map(|n| today.checked_sub_days(Days::new(n))).collect()
+    let dates: Vec<Date> = if show_empty_days {
+        (0..days).filter_map(|n| today.checked_sub(n.days()).ok()).collect()
     } else {
         let mut dates: Vec<_> = past.iter().map(|(d, _)| *d).collect();
         dates.dedup();

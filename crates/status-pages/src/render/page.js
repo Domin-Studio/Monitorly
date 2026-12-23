@@ -2,6 +2,11 @@
 (() => {
   const page = document.querySelector(".page");
   if (!page) return;
+  // People leave the page open during an outage. Not while someone is typing or in the background.
+  setInterval(() => {
+    const typing = [...document.querySelectorAll("input")].some((i) => i.value !== i.defaultValue);
+    if (!document.hidden && !typing) location.reload();
+  }, 120000);
   const tip = document.createElement("div");
   tip.className = "tip";
   tip.hidden = true;

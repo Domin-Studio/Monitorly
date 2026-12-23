@@ -165,7 +165,10 @@ fn index(packages: &Path, out: &Path, base_url: &str, mut trusted: Vec<String>) 
         }
         Err(e) => return Err(e.into()),
     };
-    let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+    let today = monitorly_core::time::utc(monitorly_core::now_ms())
+        .unwrap_or_default()
+        .strftime("%Y-%m-%d")
+        .to_string();
     let mut files: Vec<PathBuf> = fs::read_dir(packages)?
         .map(|e| e.map(|e| e.path()))
         .collect::<Result<Vec<_>, _>>()?

@@ -12,11 +12,11 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
-chrono.workspace = true
 encoding_rs = "0.8"
 futures-util.workspace = true
 hex.workspace = true
 hickory-resolver = "0.26"
+jiff.workspace = true
 monitorly-core.workspace = true
 monitorly-security.workspace = true
 quick-xml = "0.43"

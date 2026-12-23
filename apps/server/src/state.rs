@@ -23,6 +23,8 @@ use crate::{
 /// HTTP-based clients whose network policy follows the instance settings.
 pub struct Clients {
     pub notifier: monitorly_notifications::Notifier,
+    /// For channels an administrator has allowed to reach private addresses.
+    pub private_notifier: monitorly_notifications::Notifier,
     pub fetcher: monitorly_providers::Fetcher,
     pub plugin_http: monitorly_plugins::HttpClient,
 }
@@ -30,7 +32,8 @@ pub struct Clients {
 impl Clients {
     fn new(s: &InstanceSettings) -> Result<Self> {
         Ok(Self {
-            notifier: monitorly_notifications::Notifier::new(s.policy(true)),
+            notifier: monitorly_notifications::Notifier::new(s.policy(false)),
+            private_notifier: monitorly_notifications::Notifier::new(s.policy(true)),
             fetcher: monitorly_providers::Fetcher::new(s.policy(false)),
             plugin_http: monitorly_plugins::HttpClient::new(s.policy(false), 2 * 1024 * 1024)
                 .map_err(monitorly_core::Error::Internal)?,

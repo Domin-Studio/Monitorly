@@ -432,7 +432,7 @@ fn pagerduty(key: &str, m: &Message) -> Vec<Value> {
                 "summary": truncate(&headline(&single), 1_000),
                 "source": truncate(&one_line(source), 500),
                 "severity": severity,
-                "timestamp": chrono::DateTime::from_timestamp_millis(e.at).map(|t| t.to_rfc3339()),
+                "timestamp": monitorly_core::time::rfc3339(e.at),
                 "component": e.monitor.as_ref().map(|x| truncate(&one_line(&x.name), 200)),
                 "class": e.kind,
                 "custom_details": details,

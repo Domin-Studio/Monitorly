@@ -10,6 +10,7 @@ pub mod event;
 pub mod logfile;
 pub mod model;
 pub mod permission;
+pub mod time;
 
 pub use error::{Error, Result};
 
@@ -17,7 +18,7 @@ pub use error::{Error, Result};
 pub type Millis = i64;
 
 pub fn now_ms() -> Millis {
-    chrono::Utc::now().timestamp_millis()
+    jiff::Timestamp::now().as_millisecond()
 }
 
 /// Creates a time-ordered identifier such as `mon_0192f0c1...`.

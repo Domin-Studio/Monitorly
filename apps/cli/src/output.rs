@@ -106,8 +106,8 @@ fn format_ago(ms: Millis) -> String {
 
 pub fn time(v: &Value) -> String {
     v.as_i64()
-        .and_then(chrono::DateTime::from_timestamp_millis)
-        .map_or_else(|| "-".into(), |t| t.format("%Y-%m-%d %H:%M UTC").to_string())
+        .and_then(monitorly_core::time::utc)
+        .map_or_else(|| "-".into(), |t| t.strftime("%Y-%m-%d %H:%M UTC").to_string())
 }
 
 pub fn latency(v: &Value) -> String {

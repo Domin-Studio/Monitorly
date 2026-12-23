@@ -55,7 +55,12 @@ pub async fn list(
         ("status = ?", f.status),
         ("kind = ?", f.kind),
         ("group_id = ?", f.group),
-        ("tags LIKE ?", f.tag.map(|t| format!("%{}%", json(&t)))),
+        (
+            "tags LIKE ? ESCAPE '!'",
+            f.tag
+                .filter(|t| !t.is_empty())
+                .map(|t| format!("%{}%", json(&t).replace('!', "!!").replace('%', "!%").replace('_', "!_"))),
+        ),
         ("id > ?", paging.cursor.clone()),
     ] {
         if let Some(v) = value.filter(|v| !v.is_empty()) {
@@ -63,14 +68,24 @@ pub async fn list(
             args.push(v.into());
         }
     }
-    if let Some(q) = f.q.filter(|q| !q.trim().is_empty()) {
-        let like = format!("%{}%", q.trim().to_lowercase().replace(['%', '_'], ""));
-        sql.push_str(" AND (LOWER(name) LIKE ? OR LOWER(spec) LIKE ? OR LOWER(tags) LIKE ?)");
-        args.extend(params![&like, &like, &like]);
+    let q = f.q.map(|q| q.trim().to_lowercase()).filter(|q| !q.is_empty());
+    sql.push_str(" ORDER BY id");
+    if q.is_none() {
+        sql.push_str(" LIMIT ?");
+        args.push((paging.limit() + 1).into());
     }
-    sql.push_str(" ORDER BY id LIMIT ?");
-    args.push((paging.limit() + 1).into());
     let mut rows = app.db.all(&sql, args, repo::monitor_row).await?;
+    if let Some(q) = q {
+        // The target is not a column, and a search of the stored JSON would also find field names.
+        let found = |s: &str| s.to_lowercase().contains(&q);
+        rows.retain(|m| {
+            found(&m.name)
+                || found(&m.description)
+                || found(&m.spec.target())
+                || m.tags.iter().any(|t| found(t))
+        });
+        rows.truncate(paging.limit() as usize + 1);
+    }
     for m in &mut rows {
         app.engine.refresh(m);
     }
@@ -607,9 +622,9 @@ pub struct Range {
 impl Range {
     /// Defaults to the last 24 hours.
     pub fn bounds(&self) -> Result<(i64, i64)> {
-        let to = self.to.unwrap_or_else(now_ms);
+        let to = self.to.unwrap_or_else(now_ms).clamp(0, now_ms() + 366 * 86_400_000);
         let from = self.from.unwrap_or(to - 86_400_000);
-        if from >= to || to - from > 11 * 366 * 86_400_000 {
+        if from >= to || to.checked_sub(from).is_none_or(|span| span > 11 * 366 * 86_400_000) {
             return Err(Error::field("from", "must be before `to` and at most ten years earlier"));
         }
         Ok((from, to))
@@ -858,8 +873,9 @@ pub async fn provider_incidents(
 ) -> ApiResult<Json<Page<ProviderIncident>>> {
     org.require(Scope::MonitorsRead)?;
     let m = repo::monitor(&app.db, &org.id, &id).await?;
-    let to = q.to.unwrap_or_else(now_ms);
-    let from = q.from.unwrap_or(to - 30 * 86_400_000);
+    let (from, to) =
+        Range { from: q.from.or(Some(q.to.unwrap_or_else(now_ms).saturating_sub(30 * 86_400_000))), ..q }
+            .bounds()?;
     let mut list = vec![];
     for link in &m.settings.provider_links {
         // Includes planned work ahead, which is what users want to know about.

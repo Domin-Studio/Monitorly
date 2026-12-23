@@ -23,6 +23,10 @@ fn row(r: &Row) -> Result<Maintenance> {
         starts_at: r.int("starts_at")?,
         ends_at: r.int("ends_at")?,
         recurrence: r.text("recurrence")?,
+        timezone: r.text("timezone")?,
+        planned: (r.int("planned_start")?, r.int("planned_end")?),
+        repeat_day: r.int("repeat_day")?,
+        origin: r.text("origin")?,
         monitor_ids: r.json("monitor_ids")?,
         status_page_ids: r.json("page_ids")?,
         notify_subscribers: r.bool("notify_subscribers")?,
@@ -44,8 +48,8 @@ pub async fn get(app: &App, org: &str, id: &str) -> Result<Maintenance> {
 pub async fn insert(app: &App, org: &str, m: &Maintenance) -> Result<()> {
     app.db
         .exec(
-            "INSERT INTO maintenance (id, org_id, title, description, status, starts_at, ends_at, recurrence, monitor_ids, page_ids, \
-             notify_subscribers, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO maintenance (id, org_id, title, description, status, starts_at, ends_at, recurrence, timezone, planned_start, \
+             planned_end, repeat_day, origin, monitor_ids, page_ids, notify_subscribers, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             params![
                 &m.id,
                 org,
@@ -55,6 +59,11 @@ pub async fn insert(app: &App, org: &str, m: &Maintenance) -> Result<()> {
                 m.starts_at,
                 m.ends_at,
                 &m.recurrence,
+                &m.timezone,
+                m.planned.0,
+                m.planned.1,
+                m.repeat_day,
+                &m.origin,
                 json(&m.monitor_ids),
                 json(&m.status_page_ids),
                 m.notify_subscribers,
@@ -69,9 +78,8 @@ pub async fn insert(app: &App, org: &str, m: &Maintenance) -> Result<()> {
 pub async fn announce(app: &App, org: &str, m: &Maintenance, kind: EventKind) -> Result<()> {
     let mut e = Event::new(kind, org, &format!("maintenance:{}", m.id), m.title.clone());
     e.message = m.description.clone();
-    e.url = Some(app.link("/incidents?tab=maintenance"));
-    e.data =
-        serde_json::json!({ "starts_at": m.starts_at, "ends_at": m.ends_at, "monitor_ids": m.monitor_ids });
+    e.url = Some(app.link("/incidents/maintenance"));
+    e.data = serde_json::json!({ "starts_at": m.starts_at, "ends_at": m.ends_at, "monitor_ids": m.monitor_ids, "origin": m.origin });
     app.emit(e).await;
     app.pages.invalidate_org(org);
     app.changed(org, "maintenance", Some(&m.id));
@@ -147,17 +155,19 @@ async fn tick(app: &App) -> Result<HashSet<String>> {
 }
 
 async fn repeat(app: &App, org: &str, m: &Maintenance) -> Result<()> {
-    let mut start = m.starts_at;
+    let (mut start, end) = m.planned;
+    let length = end - start;
     // Catches up when the server was off for several occurrences.
-    while let Some(next) = time::next_occurrence(start, &m.recurrence, "UTC") {
+    while let Some(next) = time::next_occurrence(start, &m.recurrence, &m.timezone, m.repeat_day) {
         start = next;
-        let end = start + (m.ends_at - m.starts_at);
+        let end = start + length;
         if end > now_ms() {
             let next = Maintenance {
                 id: new_id("mnt"),
                 status: MaintenanceStatus::Scheduled,
                 starts_at: start,
                 ends_at: end,
+                planned: (start, end),
                 created_at: now_ms(),
                 ..m.clone()
             };

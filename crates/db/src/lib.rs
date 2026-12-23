@@ -233,6 +233,8 @@ fn bind(sql: String, params: Vec<Param>) -> Query<'static, Any, AnyArguments> {
         q = match p {
             Param::Int(v) => q.bind(v),
             Param::Float(v) => q.bind(v),
+            // PostgreSQL cannot store NUL characters, and no text needs them.
+            Param::Text(Some(v)) if v.contains('\0') => q.bind(Some(v.replace('\0', ""))),
             Param::Text(v) => q.bind(v),
             Param::Blob(v) => q.bind(v),
         };
@@ -327,12 +329,13 @@ impl Db {
             pool = pool.idle_timeout(None).max_lifetime(None).min_connections(1);
         }
         if dialect == Dialect::Sqlite {
+            // auto_vacuum only takes effect in a new, empty file and has to come first.
             // WAL lets readers continue while the result writer commits; NORMAL is durable across
             // application crashes and loses at most the last transactions on power failure.
             pool = pool.after_connect(|c, _| {
                 Box::pin(async move {
                     c.execute(sqlx::raw_sql(
-                        "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 15000; \
+                        "PRAGMA auto_vacuum = INCREMENTAL; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 15000; \
                          PRAGMA temp_store = MEMORY; PRAGMA cache_size = -16000; PRAGMA journal_size_limit = 67108864;",
                     ))
                     .await
@@ -441,7 +444,15 @@ impl Db {
     pub async fn optimise(&self) -> Result<()> {
         if self.dialect == Dialect::Sqlite {
             self.exec("PRAGMA optimize", vec![]).await?;
-            self.exec("PRAGMA incremental_vacuum(2000)", vec![]).await?;
+            // Returns freed pages to the file system in steps, so that writers never wait long.
+            for _ in 0..50 {
+                let free =
+                    self.count("SELECT freelist_count AS n FROM pragma_freelist_count()", vec![]).await?;
+                if free < 2000 {
+                    break;
+                }
+                self.exec("PRAGMA incremental_vacuum(2000)", vec![]).await?;
+            }
         }
         Ok(())
     }

@@ -32,8 +32,16 @@ pub fn expectation(spec: &HeartbeatSpec, a: &Activity) -> Expectation {
     let expected_at = spec
         .cron
         .as_deref()
-        // A job that reports slightly before its slot must not be expected again seconds later.
-        .and_then(|c| time::next_cron(c, tz, last).ok())
+        .and_then(|c| {
+            let next = time::next_cron(c, tz, last).ok()?;
+            // A job that reports slightly before its slot, because of a fast clock, has done its run
+            // and must not be expected again seconds later. Much earlier, it is the previous run
+            // that finished late.
+            let Ok(after) = time::next_cron(c, tz, next) else { return Some(next) };
+            let early = grace.min((after - next) / 10);
+            let reported = a.last_finish.is_some_and(|f| f >= a.since);
+            Some(if reported && next - last <= early { after } else { next })
+        })
         .unwrap_or(last + Millis::from(spec.interval_secs) * 1000);
     if let (Some(started), Some(max)) = (a.running_since, spec.max_runtime_secs) {
         let limit = started + Millis::from(max) * 1000;
@@ -75,6 +83,13 @@ mod tests {
             &Activity { since: 0, last_finish: Some(3_600_000 + 90_000), running_since: None },
         );
         assert_eq!((e.expected_at, e.deadline), (7_200_000, 7_500_000));
+        let at = |last_finish, since| {
+            expectation(&s, &Activity { since, last_finish: Some(last_finish), running_since: None })
+                .expected_at
+        };
+        assert_eq!(at(7_200_000 - 20_000, 0), 10_800_000, "slightly early counts for the coming slot");
+        assert_eq!(at(7_200_000 - 400_000, 0), 7_200_000, "a late run does not count for the next slot");
+        assert_eq!(at(1, 7_200_000 - 20_000), 7_200_000, "resuming is not a report");
     }
 
     #[test]

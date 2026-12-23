@@ -12,10 +12,10 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
-chrono.workspace = true
-chrono-tz.workspace = true
+jiff.workspace = true
 monitorly-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-croner = "5"
+# The `std` feature adds nothing but keeps the unmaintained `chrono` in Cargo.lock.
+croner = { version = "5", default-features = false, features = ["jiff"] }
 regex.workspace = true

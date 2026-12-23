@@ -12,7 +12,7 @@ use monitorly_core::{
     event::{Event, EventKind},
     model::{Delivery, NotificationChannel, NotificationRule, Page, RuleConfig, RuleScope},
     new_id, now_ms,
-    permission::Scope,
+    permission::{Role, Scope},
 };
 use monitorly_db::{Row, clip, json, params};
 use monitorly_engine::time;
@@ -88,6 +88,7 @@ fn channel_row(r: &Row) -> Result<NotificationChannel> {
         kind: r.text("kind")?,
         config: outbox::mask_config(r.json("config")?),
         enabled: r.bool("enabled")?,
+        allow_private: r.bool("allow_private")?,
         created_at: r.int("created_at")?,
         last_success_at: r.opt_int("last_success_at")?,
         last_error: r.opt_text("last_error")?,
@@ -120,17 +121,46 @@ fn validate_channel(app: &App, kind: &str, config: &Value) -> Result<()> {
     }
 }
 
+/// Settings of built-in channels that change what a message looks like or who is mentioned, never
+/// where its credentials go.
+const HARMLESS: &[&str] = &[
+    "mention",
+    "thread_id",
+    "username",
+    "silent",
+    "channel",
+    "chat_id",
+    "topic",
+    "device",
+    "region",
+    "content_type",
+    "method",
+    "body",
+    "to",
+];
+
 /// Encrypts a submitted configuration and checks the result as it will be used.
 fn seal(app: &App, id: &str, kind: &str, config: Value, previous: Option<&Value>) -> Result<Value> {
     if let Some(p) = previous {
         // Otherwise someone who may edit but not read a secret could have it sent to a new address.
-        let moved = ["url", "host", "server"]
-            .iter()
-            .any(|k| config.get(*k) != p.get(*k) && config.get(*k).is_some_and(|v| v != MASK));
+        // Which fields decide where a message goes depends on the channel, and for plugins it is
+        // unknown, so every field counts that is not known to be harmless.
+        let empty = |v: Option<&Value>| v.is_none_or(|v| v.is_null() || v == "");
+        let names = config.as_object().into_iter().chain(p.as_object()).flat_map(|o| o.keys());
+        let moved = names.into_iter().any(|k| {
+            let (new, old) = (config.get(k), p.get(k));
+            !(!kind.starts_with("plugin:") && HARMLESS.contains(&k.as_str())
+                || new == old
+                || new.is_some_and(|v| v == MASK)
+                || empty(new) && empty(old))
+        });
         if moved && let Some(o) = config.as_object() {
             for (name, value) in o {
                 if value == MASK {
-                    return Err(Error::field(name, "enter this value again because the address changed"));
+                    return Err(Error::field(
+                        name,
+                        "enter this value again, because a setting that decides where it is sent has changed",
+                    ));
                 }
             }
         }
@@ -147,10 +177,22 @@ pub struct NewChannel {
     config: Value,
     #[serde(default = "enabled")]
     enabled: bool,
+    #[serde(default)]
+    allow_private: bool,
 }
 
 fn enabled() -> bool {
     true
+}
+
+/// Private addresses are approved by administrators, for channels as for monitors.
+fn guard_private(org: &Org, private: bool) -> Result<()> {
+    if private && org.role < Role::Admin {
+        return Err(Error::Forbidden(
+            "only administrators can change channels that reach private addresses".into(),
+        ));
+    }
+    Ok(())
 }
 
 async fn channel(app: &App, org: &str, id: &str) -> Result<(NotificationChannel, Value)> {
@@ -168,13 +210,14 @@ pub async fn create_channel(
     Body(b): Body<NewChannel>,
 ) -> ApiResult<(StatusCode, Json<NotificationChannel>)> {
     org.require(Scope::NotificationsWrite)?;
+    guard_private(&org, b.allow_private)?;
     let id = new_id("chn");
     let name = valid_name(&b.name, 120)?;
     let config = seal(&app, &id, &b.kind, b.config, None)?;
     app.db
         .exec(
-            "INSERT INTO channels (id, org_id, name, kind, config, enabled, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            params![&id, &org.id, name, &b.kind, json(&config), b.enabled, now_ms()],
+            "INSERT INTO channels (id, org_id, name, kind, config, enabled, allow_private, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            params![&id, &org.id, name, &b.kind, json(&config), b.enabled, b.allow_private, now_ms()],
         )
         .await?;
     org.audit(&app.db, "channel.created", &id, json!({ "kind": b.kind })).await?;
@@ -188,6 +231,7 @@ pub struct UpdateChannel {
     kind: Option<String>,
     config: Option<Value>,
     enabled: Option<bool>,
+    allow_private: Option<bool>,
 }
 
 pub async fn update_channel(
@@ -201,17 +245,22 @@ pub async fn update_channel(
     if b.kind.is_some_and(|k| k != c.kind) {
         return Err(Error::field("kind", "cannot be changed; create a new channel").into());
     }
+    let private = b.allow_private.unwrap_or(c.allow_private);
+    if b.config.is_some() || private != c.allow_private {
+        guard_private(&org, private || c.allow_private)?;
+    }
     let config = match b.config {
         Some(new) => seal(&app, &id, &c.kind, new, Some(&stored))?,
         None => stored,
     };
     app.db
         .exec(
-            "UPDATE channels SET name = ?, config = ?, enabled = ? WHERE id = ?",
+            "UPDATE channels SET name = ?, config = ?, enabled = ?, allow_private = ? WHERE id = ?",
             params![
                 valid_name(&b.name.unwrap_or(c.name), 120)?,
                 json(&config),
                 b.enabled.unwrap_or(c.enabled),
+                private,
                 &id
             ],
         )
@@ -256,13 +305,19 @@ pub async fn delete_channel(
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn send_test(app: &App, org: &Org, kind: &str, config: &Value) -> ApiResult<Json<Value>> {
+async fn send_test(
+    app: &App,
+    org: &Org,
+    kind: &str,
+    config: &Value,
+    allow_private: bool,
+) -> ApiResult<Json<Value>> {
     app.limiter.check(&format!("channel-test:{}", org.id), 15, Duration::from_secs(60))?;
     let mut e = Event::new(EventKind::Test, &org.id, "test", "Test notification from Monitorly");
     e.message = format!("{} sent this test. Alerts will arrive here in the same way.", org.auth.user.name);
     e.url = Some(app.link("/notifications"));
     let m = Message { event: e, grouped: vec![], reminder: false, instance_name: "Monitorly".into() };
-    Ok(Json(match outbox::send(app, kind, config, &m).await {
+    Ok(Json(match outbox::send(app, kind, config, allow_private, &m).await {
         Ok(()) => json!({ "ok": true, "message": "The test message was sent." }),
         Err(e) => json!({ "ok": false, "message": e.message }),
     }))
@@ -276,7 +331,7 @@ pub async fn test_channel(
     org.require(Scope::NotificationsWrite)?;
     let (c, stored) = channel(&app, &org.id, &id).await?;
     let config = outbox::open_config(&app, &id, &c.kind, stored)?;
-    let result = send_test(&app, &org, &c.kind, &config).await?;
+    let result = send_test(&app, &org, &c.kind, &config, c.allow_private).await?;
     if result.0["ok"] == true {
         app.db
             .exec(
@@ -296,6 +351,8 @@ pub async fn test_channel(
 pub struct TestChannel {
     kind: String,
     config: Value,
+    #[serde(default)]
+    allow_private: bool,
 }
 
 pub async fn test_unsaved(
@@ -304,8 +361,9 @@ pub async fn test_unsaved(
     Body(b): Body<TestChannel>,
 ) -> ApiResult<Json<Value>> {
     org.require(Scope::NotificationsWrite)?;
+    guard_private(&org, b.allow_private)?;
     validate_channel(&app, &b.kind, &b.config)?;
-    send_test(&app, &org, &b.kind, &b.config).await
+    send_test(&app, &org, &b.kind, &b.config, b.allow_private).await
 }
 
 fn rule_row(r: &Row) -> Result<NotificationRule> {
