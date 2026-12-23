@@ -24,7 +24,7 @@ systemctl enable --now monitorly
 for _ in $(seq 30); do curl -fsS $url/healthz >/dev/null 2>&1 && break; sleep 1; done
 
 jar=$(mktemp)
-api() { curl -fsS --fail-with-body -b "$jar" -c "$jar" -X "$1" "$url/api/v1$2" -H 'X-Monitorly-Csrf: 1' -H 'Content-Type: application/json' ${3:+-d "$3"}; }
+api() { curl -sS --fail-with-body -b "$jar" -c "$jar" -X "$1" "$url/api/v1$2" -H 'X-Monitorly-Csrf: 1' -H 'Content-Type: application/json' ${3:+-d "$3"}; }
 api POST /setup '{"token":"systemd-setup-token","organisation":"CI","public_url":"http://localhost:8080","allow_private_targets":true,
     "admin":{"email":"ci@example.com","name":"CI","password":"correct horse battery"}}' >/dev/null
 for _ in $(seq 30); do curl -fsS $url/readyz >/dev/null 2>&1 && break; sleep 1; done

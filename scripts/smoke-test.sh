@@ -28,7 +28,7 @@ ready() {
     return 1
 }
 api() { # method path [json]
-    curl -fsS --fail-with-body -b "$jar" -c "$jar" -X "$1" "$url/api/v1$2" \
+    curl -sS --fail-with-body -b "$jar" -c "$jar" -X "$1" "$url/api/v1$2" \
         -H 'X-Monitorly-Csrf: 1' -H 'Content-Type: application/json' ${3:+-d "$3"}
 }
 
