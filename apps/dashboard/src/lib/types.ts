@@ -509,6 +509,7 @@ export interface Maintenance {
   starts_at: Millis;
   ends_at: Millis;
   recurrence: "none" | "daily" | "weekly" | "monthly";
+  timezone: string;
   monitor_ids: string[];
   status_page_ids: string[];
   notify_subscribers: boolean;
@@ -537,6 +538,8 @@ export interface NotificationChannel {
   kind: string;
   config: JsonObject;
   enabled: boolean;
+  /** Set by administrators; lets the channel reach private addresses. */
+  allow_private: boolean;
   created_at: Millis;
   last_success_at: Millis | null;
   last_error: string | null;
@@ -801,7 +804,7 @@ export interface AutomationCondition {
   value: string;
 }
 export type AutomationAction =
-  | { kind: "http"; method: string; url: string; headers: Header[]; body: string }
+  | { kind: "http"; method: string; url: string; headers: Header[]; body: string; allow_private: boolean }
   | { kind: "notify"; channel_id: string; title: string; message: string }
   | { kind: "create_incident"; title: string; message: string; severity: IncidentSeverity }
   | { kind: "resolve_incident"; message: string }

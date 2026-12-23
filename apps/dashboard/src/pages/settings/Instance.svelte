@@ -71,7 +71,7 @@
           <div class="stack">
             <Switch
               label="Allow checks of private addresses"
-              help="Needed to monitor services in your own network from this server. Everyone who can create monitors can then reach them."
+              help="Needed to monitor services in your own network from this server. An administrator of an organisation then allows it for each monitor."
               bind:checked={draft.allow_private_targets}
             />
             {#if !draft.allow_private_targets}

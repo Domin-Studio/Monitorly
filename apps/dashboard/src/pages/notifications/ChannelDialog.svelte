@@ -6,7 +6,19 @@
   import { Form, required } from "../../lib/form.svelte";
   import { session } from "../../lib/session.svelte";
   import type { ChannelKind, NotificationChannel, TestOutcome } from "../../lib/types";
-  import { Button, Callout, Dialog, Field, Input, Select, Switch, TagInput, Textarea, toast } from "../../ui";
+  import {
+    Button,
+    Callout,
+    Checkbox,
+    Dialog,
+    Field,
+    Input,
+    Select,
+    Switch,
+    TagInput,
+    Textarea,
+    toast,
+  } from "../../ui";
 
   interface Props {
     kinds: ChannelKind[];
@@ -18,6 +30,7 @@
   let kind = $state<ChannelKind>();
   let name = $state("");
   let config = $state<Record<string, any>>({});
+  let allowPrivate = $state(false);
   let result = $state<TestOutcome>();
   let snapshot = $state("");
   const form = new Form();
@@ -28,6 +41,11 @@
   $effect.pre(() => {
     if (target) untrack(reset);
   });
+  const current = () => JSON.stringify([config, allowPrivate]);
+  /** Requests to an address the user enters; the others go to a fixed service. */
+  const reachesAnywhere = $derived(
+    !!kind?.fields.some((f) => ["url", "webhook_url", "server_url"].includes(f.name)),
+  );
   function reset() {
     result = undefined;
     form.errors = {};
@@ -35,13 +53,15 @@
       kind = undefined;
       name = "";
       config = {};
+      allowPrivate = false;
     } else {
       const channel = target;
       kind = kinds.find((k) => k.kind === channel.kind);
       name = channel.name;
+      allowPrivate = channel.allow_private;
       config = { ...(kind ? channelDefaults(kind) : {}), ...$state.snapshot(channel.config) };
     }
-    snapshot = JSON.stringify(config);
+    snapshot = current();
   }
   function choose(k: ChannelKind) {
     kind = k;
@@ -50,7 +70,7 @@
   }
   const problems = () => (kind ? channelProblems(kind, config) : {});
 
-  const changed = $derived(JSON.stringify(config) !== snapshot);
+  const changed = $derived(current() !== snapshot);
   /** Stored credentials are masked here, so an existing channel is saved first and then tested by the server. */
   async function test() {
     const k = kind;
@@ -64,14 +84,21 @@
           ...(
             await api.patch<NotificationChannel>(`${base}/${existing}`, {
               config: channelConfig(k, $state.snapshot(config)),
+              allow_private: allowPrivate,
             })
           ).config,
         };
-        snapshot = JSON.stringify(config);
+        snapshot = current();
       }
       result = await api.post<TestOutcome>(
         existing ? `${base}/${existing}/test` : `${base}/test`,
-        existing ? undefined : { kind: k.kind, config: channelConfig(k, $state.snapshot(config)) },
+        existing
+          ? undefined
+          : {
+              kind: k.kind,
+              config: channelConfig(k, $state.snapshot(config)),
+              allow_private: allowPrivate,
+            },
       );
       if (existing) onsaved();
     }, problems());
@@ -80,7 +107,12 @@
   async function save() {
     const k = kind;
     if (!k || !target) return;
-    const body = { name: name.trim(), kind: k.kind, config: channelConfig(k, $state.snapshot(config)) };
+    const body = {
+      name: name.trim(),
+      kind: k.kind,
+      config: channelConfig(k, $state.snapshot(config)),
+      allow_private: allowPrivate,
+    };
     const done = await form.submit(
       () =>
         target === "new"
@@ -155,6 +187,13 @@
           </Field>
         {/if}
       {/each}
+      {#if reachesAnywhere && session.can("org:write")}
+        <Checkbox
+          bind:checked={allowPrivate}
+          label="Allow private and loopback addresses"
+          help="Needed for a service in your own network. The instance settings must permit it as well."
+        />
+      {/if}
       {#if result}<Callout
           tone={result.ok ? "success" : "danger"}
           title={result.ok ? "Test message sent" : "The test message could not be sent"}

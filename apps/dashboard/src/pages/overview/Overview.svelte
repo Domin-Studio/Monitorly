@@ -94,7 +94,7 @@
     if (!draft || !org) return;
     saving = true;
     try {
-      const settings = { ...org.settings, overview_layout: serializeLayout(draft) };
+      const settings = { overview_layout: serializeLayout(draft) };
       session.updateOrg(await api.patch<Organisation>(base, { settings }));
       draft = undefined;
       toast.success("Overview saved for everyone in the organisation.");
@@ -126,7 +126,7 @@
       <Button variant="ghost" onclick={() => (draft = [...DEFAULT_LAYOUT])}>Reset</Button>
       <Button onclick={() => (draft = undefined)}>Cancel</Button>
       <Button variant="primary" loading={saving} onclick={save}>Save layout</Button>
-    {:else if session.can("org:write") && overview.data?.counts.total}
+    {:else if session.can("monitors:write") && overview.data?.counts.total}
       <Button variant="ghost" icon="edit" onclick={() => (draft = [...stored])}>Customise</Button>
     {/if}
   {/snippet}

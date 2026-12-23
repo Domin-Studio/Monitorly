@@ -11,10 +11,11 @@
     "build": "vite build",
     "preview:mock": "vite build --mode production && vite preview --mode mock",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && svelte-check --tsconfig ./e2e-editor/tsconfig.json --fail-on-warnings",
-    "lint": "prettier --check src mock e2e e2e-editor *.ts *.js index.html",
-    "format": "prettier --write src mock e2e e2e-editor *.ts *.js index.html",
+    "lint": "prettier --check src mock e2e e2e-editor e2e-server *.ts *.js index.html",
+    "format": "prettier --write src mock e2e e2e-editor e2e-server *.ts *.js index.html",
     "test": "vitest run",
-    "test:e2e": "playwright test -c e2e"
+    "test:e2e": "playwright test -c e2e",
+    "test:server": "playwright test -c e2e-server"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

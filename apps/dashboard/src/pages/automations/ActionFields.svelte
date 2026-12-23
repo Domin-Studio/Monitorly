@@ -2,6 +2,7 @@
   import DurationInput from "../../components/DurationInput.svelte";
   import SchemaForm from "../../components/SchemaForm.svelte";
   import { severityNames } from "../../lib/incidents";
+  import { session } from "../../lib/session.svelte";
   import type {
     AutomationAction,
     Json,
@@ -12,7 +13,7 @@
     Plugin,
   } from "../../lib/types";
   import { target } from "../../lib/monitors";
-  import { Field, Input, PickList, Segmented, Select, Textarea } from "../../ui";
+  import { Checkbox, Field, Input, PickList, Segmented, Select, Textarea } from "../../ui";
   import HeadersEditor from "../monitors/HeadersEditor.svelte";
 
   interface Props {
@@ -67,6 +68,14 @@
           placeholder={'{"service": "{{event.monitor.name}}"}'}
         />
       </Field>
+    {/if}
+    {#if session.can("org:write")}
+      <Checkbox
+        bind:checked={action.allow_private}
+        {disabled}
+        label="Allow private and loopback addresses"
+        help="Needed for a service in your own network. The instance settings must permit it as well."
+      />
     {/if}
   {:else if action.kind === "notify"}
     <Field label="Channel" error={errors[`${at}.channel_id`]}>

@@ -749,6 +749,7 @@ crud(
   (body) => ({
     id: id("chn"),
     enabled: true,
+    allow_private: false,
     created_at: Date.now(),
     last_success_at: null,
     last_error: null,

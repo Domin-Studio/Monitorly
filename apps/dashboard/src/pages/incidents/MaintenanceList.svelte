@@ -1,5 +1,6 @@
 <script lang="ts">
   import PagedTable from "../../components/PagedTable.svelte";
+  import TimezoneSelect from "../../components/TimezoneSelect.svelte";
   import PageHeader from "../../components/PageHeader.svelte";
   import { api } from "../../lib/api";
   import { Form, required } from "../../lib/form.svelte";
@@ -49,6 +50,7 @@
       title: "",
       description: "",
       recurrence: "none" as Maintenance["recurrence"],
+      timezone: timezone(),
       monitor_ids: [] as string[],
       status_page_ids: [] as string[],
       notify_subscribers: true,
@@ -61,6 +63,7 @@
           title: m.title,
           description: m.description,
           recurrence: m.recurrence,
+          timezone: m.timezone,
           monitor_ids: [...m.monitor_ids],
           status_page_ids: [...m.status_page_ids],
           notify_subscribers: m.notify_subscribers,
@@ -239,6 +242,15 @@
           }))}
         />
       </Field>
+      {#if draft.recurrence !== "none"}
+        <Field
+          label="Time zone"
+          error={form.errors.timezone}
+          help="Repetitions keep the local time here when the clocks change."
+        >
+          <TimezoneSelect bind:value={draft.timezone} />
+        </Field>
+      {/if}
       <Affected bind:monitors={draft.monitor_ids} bind:pages={draft.status_page_ids} errors={form.errors} />
       {#if draft.status_page_ids.length}<Checkbox bind:checked={draft.notify_subscribers}>
           Email the subscribers of these pages

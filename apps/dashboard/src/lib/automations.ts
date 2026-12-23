@@ -19,7 +19,7 @@ export const actionNames: Record<ActionKind, string> = {
 export function newAction(kind: ActionKind): AutomationAction {
   switch (kind) {
     case "http":
-      return { kind, method: "POST", url: "", headers: [], body: "" };
+      return { kind, method: "POST", url: "", headers: [], body: "", allow_private: false };
     case "notify":
       return { kind, channel_id: "", title: "{{event.title}}", message: "{{event.message}}" };
     case "create_incident":
