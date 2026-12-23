@@ -5,7 +5,7 @@
 
 FROM --platform=$BUILDPLATFORM node:26-trixie-slim AS dashboard
 WORKDIR /src/apps/dashboard
-RUN npm install --global pnpm@12
+RUN npm install --global pnpm@12.16.1
 COPY apps/dashboard/package.json apps/dashboard/pnpm-lock.yaml apps/dashboard/pnpm-workspace.yam[l] ./
 RUN pnpm install --frozen-lockfile
 COPY apps/dashboard ./

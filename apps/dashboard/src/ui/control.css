@@ -1,0 +1,57 @@
+/* Shared look of text-like controls. */
+.ui-control {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  transition: border-color var(--ease);
+}
+.ui-control::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+.ui-control:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+.ui-control:focus-visible,
+.ui-control:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  border-color: var(--accent);
+}
+.ui-control[aria-invalid="true"] {
+  border-color: var(--down);
+}
+.ui-control:disabled {
+  background: var(--surface-2);
+  color: var(--text-2);
+  cursor: not-allowed;
+}
+.ui-control.mono {
+  font-size: var(--fs-sm);
+}
+.ui-tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: 280px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--surface);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .ui-control {
+    min-height: 40px;
+    /* Below 16px iOS zooms the page on focus. */
+    font-size: 1rem;
+  }
+}
