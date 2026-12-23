@@ -60,13 +60,36 @@ the section about [HTTPS](docs/installation.md).
   <img alt="Public status page with an open incident and ninety days of history for each service" src="assets/branding/screenshots/status-page-light.png">
 </picture>
 
+## How it compares
+
+| | **Monitorly** | Uptime Kuma | Gatus | Checkmate | OneUptime | UptimeRobot |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Open source, on your own server | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| No separate database or other service needed | ✅ | ✅ | ✅ | ❌ | ❌ | Hosted |
+| Add and change monitors in the browser | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ |
+| REST API to add and change monitors | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Heartbeats for scheduled jobs | ✅ | ✅ | ✅ | ✅ | ✅ | Paid |
+| Agents that run checks inside your other networks | ✅ | ❌ | ❌ | 🟡 ¹ | ✅ | ❌ |
+| Several accounts with roles | ✅ | ❌ | ❌ | ✅ | ✅ | Paid |
+| Status page built from blocks in a visual editor | ✅ | 🟡 ² | ❌ | 🟡 ² | 🟡 ² | 🟡 ² |
+| Announcements of your cloud and hosting providers | ✅ | ❌ | ❌ | ❌ | ✅ | Paid |
+| Sandboxed plugins | ✅ | ❌ | ❌ | ❌ | 🟡 ³ | ❌ |
+| PostgreSQL, MySQL, MariaDB or SQLite, your choice | ✅ | 🟡 ⁴ | 🟡 ⁴ | ❌ | ❌ | Hosted |
+| On-call schedules, logs and traces | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ |
+| More than 30 notification services | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Proven in many installations | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+<sub>From the public documentation and source code of each project, December 2026. ❌ means that we found no sign of it there. ¹ Its agent reports
+server metrics. ² Themes, colours or CSS on a given layout. ³ Your own code in monitors and workflows. ⁴ Two of them. Something wrong or out of
+date? Please [tell us](https://github.com/Domin-Studio/Monitorly/issues). [Sources and details](docs/research/competitors.md)</sub>
+
 ## Is it for you?
 
 It fits if you want one tool for uptime checks, alerts and status pages, and want to run it yourself.
 
 It does not fit if you need metrics with many dimensions, logs or traces; use Prometheus and its relatives for those. There are no on-call
 schedules yet, and one installation is one server without automatic failover. Monitorly is young: version 0.1 is tested thoroughly, but has not
-yet been used in many different environments. How it compares with other tools is written down [here](docs/research/competitors.md).
+yet been used in many different environments.
 
 ## Documentation
 
