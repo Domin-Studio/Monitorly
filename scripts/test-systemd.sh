@@ -6,7 +6,12 @@ bin=${1:?usage: sudo scripts/test-systemd.sh DIRECTORY_WITH_PROGRAMS}
 [ -n "${CI:-}${FORCE:-}" ] || { echo "refusing to change this machine outside CI (set FORCE=1)" >&2; exit 1; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 url=http://127.0.0.1:8080
-trap 'status=$?; [ $status = 0 ] || journalctl --no-pager -n 80 -u monitorly -u monitorly-agent; exit $status' EXIT
+finish() {
+    status=$?
+    [ $status = 0 ] || journalctl --no-pager -n 80 -u monitorly -u monitorly-agent
+    exit $status
+}
+trap finish EXIT
 
 useradd --system --user-group --no-create-home --home-dir /var/lib/monitorly --shell /usr/sbin/nologin monitorly
 install -m 755 "$bin/monitorly-server" "$bin/monitorly-agent" "$bin/monitorly" /usr/local/bin/
