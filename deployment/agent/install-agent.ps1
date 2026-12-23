@@ -50,6 +50,17 @@ function Set-Access([string]$Path, [string[]]$Grants) {
     if ($LASTEXITCODE -ne 0) { throw "Could not set the permissions of $Path" }
 }
 
+# Every user may create folders in ProgramData. Someone could have prepared this one, with settings of
+# their choice in it and the right to change it later, so only administrators' folders are used.
+function Confirm-Owner([string]$Path) {
+    $item = Get-Item -Force $Path
+    $owner = (Get-Acl $Path).GetOwner([Security.Principal.SecurityIdentifier]).Value
+    $trusted = 'S-1-5-18', 'S-1-5-32-544', 'S-1-5-19', [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $trusted -notcontains $owner) {
+        throw "$Path was not created by an administrator. Look at what is in it, remove it and run this script again."
+    }
+}
+
 function Stop-Agent {
     Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
     Get-Process -Name 'monitorly-agent' -ErrorAction SilentlyContinue |
@@ -154,6 +165,7 @@ if (-not $identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrat
     throw 'Run this script in PowerShell as administrator.'
 }
 if ($Uninstall) { Uninstall-Agent; return }
+foreach ($path in $DataDir, $StateDir, $Config) { if (Test-Path $path) { Confirm-Owner $path } }
 $fresh = -not (Test-Path $Config)
 if ($fresh -and -not $Server) { throw 'Give the address of the server with -Server https://...' }
 

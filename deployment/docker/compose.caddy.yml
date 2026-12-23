@@ -8,6 +8,9 @@ services:
     restart: unless-stopped
     environment:
       MONITORLY_PUBLIC_URL: https://${MONITORLY_DOMAIN:?set MONITORLY_DOMAIN in .env}
+      MONITORLY_MASTER_KEY: ${MONITORLY_MASTER_KEY:-}
+      MONITORLY_METRICS_TOKEN: ${MONITORLY_METRICS_TOKEN:-}
+      DATABASE_URL: ${DATABASE_URL:-}
       # Caddy's address inside the network below.
       MONITORLY_TRUSTED_PROXIES: 172.30.80.0/24
       MONITORLY_SETUP_TOKEN: ${MONITORLY_SETUP_TOKEN:-}

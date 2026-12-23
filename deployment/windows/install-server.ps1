@@ -37,6 +37,17 @@ if (-not $identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrat
     throw 'Run this script in PowerShell as administrator.'
 }
 
+# Every user may create folders in ProgramData. Someone could have prepared this one, with settings of
+# their choice in it and the right to change it later, so only administrators' folders are used.
+function Confirm-Owner([string]$Path) {
+    $item = Get-Item -Force $Path
+    $owner = (Get-Acl $Path).GetOwner([Security.Principal.SecurityIdentifier]).Value
+    $trusted = 'S-1-5-18', 'S-1-5-32-544', 'S-1-5-19', [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $trusted -notcontains $owner) {
+        throw "$Path was not created by an administrator. Look at what is in it, remove it and run this script again."
+    }
+}
+
 function Stop-Server {
     Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
     Get-Process -Name 'monitorly-server' -ErrorAction SilentlyContinue |
@@ -75,6 +86,8 @@ if ($Uninstall) {
     Write-Host "Removed the server. Its data and settings are still in $DataDir"
     return
 }
+
+foreach ($path in $DataDir, $Settings) { if (Test-Path $path) { Confirm-Owner $path } }
 
 $temp = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid())
 New-Item -ItemType Directory $temp | Out-Null
