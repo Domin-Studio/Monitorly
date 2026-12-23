@@ -2,7 +2,7 @@
 
 Updated 2026-12-23. For plans, see the [roadmap](ROADMAP.md); for changes, the [changelog](CHANGELOG.md).
 
-**Phase:** preparing the first release, 0.1.0.
+**Phase:** [0.1.0](https://github.com/Domin-Studio/Monitorly/releases/tag/v0.1.0) is released.
 
 ## Completed
 
@@ -22,7 +22,7 @@ Updated 2026-12-23. For plans, see the [roadmap](ROADMAP.md); for changes, the [
 
 ## In progress
 
-- Publishing 0.1.0. The seven marketplace plugins are published already
+- Making the container images public in the package settings on GitHub. Until then, Docker Compose builds them from source
 
 ## Remaining for later versions
 
@@ -69,6 +69,7 @@ There is no measurement on Linux yet.
 
 ## Latest architectural decisions
 
+- `0001_initial.sql` is part of a release and must not change any more. New changes go into new migrations
 - One process with embedded dashboard and no external queue or cache ([decisions](docs/adr/README.md))
 - `jiff` replaces `chrono`, which had open advisories
 - Failed sign-ins are counted per account and address, so that nobody can lock others out easily
