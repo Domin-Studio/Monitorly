@@ -1,0 +1,61 @@
+{
+  "id": "domin-studio.matrix",
+  "name": "Matrix",
+  "version": "1.0.0",
+  "api_version": 1,
+  "min_monitorly": ">=0.1.0",
+  "description": "Sends notifications to a room on any Matrix homeserver, with optional room mentions.",
+  "author": "Domin Studio",
+  "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/matrix",
+  "license": "Apache-2.0",
+  "categories": [
+    "notifications",
+    "chat"
+  ],
+  "capabilities": [
+    {
+      "type": "notifier",
+      "name": "Matrix",
+      "config_schema": {
+        "type": "object",
+        "required": [
+          "homeserver",
+          "room_id",
+          "access_token"
+        ],
+        "properties": {
+          "homeserver": {
+            "type": "string",
+            "title": "Homeserver",
+            "description": "Address of the account's homeserver, for example https://matrix.org.",
+            "format": "uri"
+          },
+          "room_id": {
+            "type": "string",
+            "title": "Room ID",
+            "description": "Starts with \"!\". In Element: Room settings, Advanced, Internal room ID."
+          },
+          "access_token": {
+            "type": "string",
+            "title": "Access token",
+            "description": "Token of the account that posts. Use a dedicated bot account.",
+            "format": "password"
+          },
+          "mention_room": {
+            "type": "boolean",
+            "title": "Mention the room",
+            "description": "Notify everyone in the room about problems. Recoveries never mention.",
+            "default": false
+          }
+        }
+      }
+    }
+  ],
+  "permissions": {
+    "http": [
+      "*"
+    ],
+    "private_network": true
+  },
+  "changelog": "First release."
+}

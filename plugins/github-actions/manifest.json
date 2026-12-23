@@ -1,0 +1,65 @@
+{
+  "id": "domin-studio.github-actions",
+  "name": "GitHub Actions",
+  "version": "1.0.0",
+  "api_version": 1,
+  "min_monitorly": ">=0.1.0",
+  "description": "Watches the latest run of a GitHub Actions workflow and reports failed runs and schedules that stopped running.",
+  "author": "Domin Studio",
+  "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/github-actions",
+  "license": "Apache-2.0",
+  "categories": [
+    "monitors",
+    "development"
+  ],
+  "capabilities": [
+    {
+      "type": "monitor",
+      "name": "GitHub Actions workflow",
+      "description": "Checks the latest completed workflow run",
+      "config_schema": {
+        "type": "object",
+        "required": [
+          "repository"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "title": "Repository",
+            "description": "As owner/name."
+          },
+          "workflow": {
+            "type": "string",
+            "title": "Workflow file",
+            "description": "For example deploy.yml. Leave empty to use the latest run of any workflow."
+          },
+          "branch": {
+            "type": "string",
+            "title": "Branch",
+            "description": "Leave empty for all branches."
+          },
+          "token": {
+            "type": "string",
+            "title": "Access token",
+            "description": "Needed for private repositories and to raise the rate limit. A fine-grained token with read access to Actions is enough.",
+            "format": "password"
+          },
+          "max_age_hours": {
+            "type": "integer",
+            "title": "Maximum age (hours)",
+            "description": "Report down when the last successful run is older. 0 turns this off.",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 8760
+          }
+        }
+      }
+    }
+  ],
+  "permissions": {
+    "http": [
+      "api.github.com"
+    ]
+  },
+  "changelog": "First release."
+}

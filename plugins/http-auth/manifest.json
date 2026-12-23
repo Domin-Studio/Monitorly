@@ -1,0 +1,54 @@
+{
+  "id": "domin-studio.http-auth",
+  "name": "HTTP sign-in",
+  "version": "1.0.0",
+  "api_version": 1,
+  "min_monitorly": ">=0.1.0",
+  "description": "Lets people sign in to Monitorly with accounts from your own system, checked by an HTTP endpoint you provide.",
+  "author": "Domin Studio",
+  "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/http-auth",
+  "license": "Apache-2.0",
+  "categories": [
+    "authentication"
+  ],
+  "capabilities": [
+    {
+      "type": "auth_provider",
+      "name": "Company account"
+    }
+  ],
+  "permissions": {
+    "http": [
+      "*"
+    ],
+    "authenticate": true,
+    "private_network": true
+  },
+  "settings_schema": {
+    "type": "object",
+    "required": [
+      "endpoint"
+    ],
+    "properties": {
+      "endpoint": {
+        "type": "string",
+        "title": "Endpoint",
+        "description": "Receives a POST request with username and password as JSON.",
+        "format": "uri"
+      },
+      "shared_secret": {
+        "type": "string",
+        "title": "Shared secret",
+        "description": "Sent as a bearer token so your endpoint can tell that the request comes from Monitorly.",
+        "format": "password"
+      },
+      "allow_plain_http": {
+        "type": "boolean",
+        "title": "Allow plain HTTP",
+        "description": "Only for an endpoint on the same machine or a trusted network: passwords are sent unencrypted.",
+        "default": false
+      }
+    }
+  },
+  "changelog": "First release."
+}

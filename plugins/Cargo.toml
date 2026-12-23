@@ -1,0 +1,24 @@
+# Plugins compile to WebAssembly and have their own workspace, so building Monitorly never needs the
+# wasm target. Build them with scripts/build-plugins.sh or scripts/build-plugins.ps1.
+[workspace]
+resolver = "3"
+members = ["activitypub", "error-budget", "github-actions", "github-issues", "http-auth", "matrix", "slack-status"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+authors = ["Domin Studio"]
+publish = false
+
+[workspace.dependencies]
+monitorly-plugin-sdk = { path = "../crates/plugin-sdk" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,61 @@
+{
+  "id": "domin-studio.activitypub",
+  "name": "Fediverse server",
+  "version": "1.0.0",
+  "api_version": 1,
+  "min_monitorly": ">=0.1.0",
+  "description": "Checks Mastodon, Pixelfed, PeerTube, Lemmy and other ActivityPub servers through NodeInfo, including version, user counts and registrations.",
+  "author": "Domin Studio",
+  "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/activitypub",
+  "license": "Apache-2.0",
+  "categories": [
+    "monitors",
+    "social"
+  ],
+  "capabilities": [
+    {
+      "type": "monitor",
+      "name": "Fediverse server",
+      "description": "Reads NodeInfo from an ActivityPub server",
+      "config_schema": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Server address",
+            "description": "For example https://mastodon.social.",
+            "format": "uri"
+          },
+          "max_latency_ms": {
+            "type": "integer",
+            "title": "Slow after (ms)",
+            "description": "Slower answers count as degraded.",
+            "default": 3000,
+            "minimum": 1,
+            "maximum": 60000
+          },
+          "expected_software": {
+            "type": "string",
+            "title": "Expected software",
+            "description": "Report down when the server runs something else, for example mastodon. Leave empty to accept any."
+          },
+          "require_open_registrations": {
+            "type": "boolean",
+            "title": "Registrations must be open",
+            "default": false
+          }
+        }
+      }
+    }
+  ],
+  "permissions": {
+    "http": [
+      "*"
+    ],
+    "private_network": true
+  },
+  "changelog": "First release."
+}

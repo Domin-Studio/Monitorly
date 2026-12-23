@@ -1,0 +1,95 @@
+{
+  "id": "domin-studio.error-budget",
+  "name": "Error budget",
+  "version": "1.0.0",
+  "api_version": 1,
+  "min_monitorly": ">=0.1.0",
+  "description": "Tracks downtime against an uptime objective and shows the remaining error budget on the dashboard and on status pages.",
+  "author": "Domin Studio",
+  "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/error-budget",
+  "license": "Apache-2.0",
+  "categories": [
+    "widgets",
+    "status-pages"
+  ],
+  "capabilities": [
+    {
+      "type": "widget",
+      "id": "budgets",
+      "title": "Error budgets"
+    },
+    {
+      "type": "status_component",
+      "id": "error-budget",
+      "name": "Error budget",
+      "config_schema": {
+        "type": "object",
+        "required": [
+          "monitor_id"
+        ],
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "title": "Monitor ID",
+            "description": "From the address of the monitor's page, for example mon_0192…"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "Shown to visitors. The monitor's name is used when this is empty."
+          },
+          "target": {
+            "type": "number",
+            "title": "Uptime objective (%)",
+            "description": "Overrides the plugin setting.",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "type": "action",
+      "id": "reset",
+      "name": "Reset error budget",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "monitor_id"
+        ],
+        "properties": {
+          "monitor_id": {
+            "type": "string",
+            "title": "Monitor ID",
+            "description": "Forgets the downtime recorded for this monitor."
+          }
+        }
+      }
+    }
+  ],
+  "permissions": {
+    "storage": true,
+    "events": true
+  },
+  "settings_schema": {
+    "type": "object",
+    "properties": {
+      "target": {
+        "type": "number",
+        "title": "Uptime objective (%)",
+        "default": 99.9,
+        "minimum": 0,
+        "maximum": 100
+      },
+      "window_days": {
+        "type": "integer",
+        "title": "Window (days)",
+        "description": "The budget applies to this many days, counted back from now.",
+        "default": 30,
+        "minimum": 1,
+        "maximum": 90
+      }
+    }
+  },
+  "changelog": "First release."
+}

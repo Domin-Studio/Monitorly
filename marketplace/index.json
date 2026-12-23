@@ -1,0 +1,307 @@
+{
+  "format": 1,
+  "plugins": [
+    {
+      "id": "domin-studio.error-budget",
+      "name": "Error budget",
+      "description": "Tracks downtime against an uptime objective and shows the remaining error budget on the dashboard and on status pages.",
+      "author": "Domin Studio",
+      "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/error-budget",
+      "license": "Apache-2.0",
+      "categories": [
+        "widgets",
+        "status-pages"
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI4IiBmaWxsPSIjMWQyMjMwIiBzdHJva2U9Im5vbmUiLz48cGF0aCBkPSJNMTIgMzFhMTIgMTIgMCAxIDEgMjQgMCIvPjxwYXRoIGQ9Im0yNCAzMSA2LTgiIHN0cm9rZT0iIzlmYjBmZiIvPjxwYXRoIGQ9Ik0xMiAzNmgyNCIvPjwvc3ZnPgo=",
+      "screenshots": [],
+      "verified": false,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Domin-Studio/Monitorly/releases/download/plugins-v1/domin-studio.error-budget-1.0.0.mplug",
+          "sha256": "aa916cef37e067582e64d342079b270f6d40b2a3ec69e7d08c1f22b04f215745",
+          "size": 85833,
+          "min_monitorly": ">=0.1.0",
+          "api_version": 1,
+          "changelog": "First release.",
+          "published_at": "2026-12-23",
+          "permissions": [
+            {
+              "id": "events",
+              "title": "Receive events",
+              "detail": "Is told about status changes, incidents and maintenance, including monitor names and targets.",
+              "sensitive": true
+            },
+            {
+              "id": "storage",
+              "title": "Store data",
+              "detail": "Keeps a small amount of its own data in Monitorly.",
+              "sensitive": false
+            }
+          ],
+          "capabilities": [
+            "widget",
+            "status_component",
+            "action"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domin-studio.activitypub",
+      "name": "Fediverse server",
+      "description": "Checks Mastodon, Pixelfed, PeerTube, Lemmy and other ActivityPub servers through NodeInfo, including version, user counts and registrations.",
+      "author": "Domin Studio",
+      "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/activitypub",
+      "license": "Apache-2.0",
+      "categories": [
+        "monitors",
+        "social"
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI4IiBmaWxsPSIjMWQyMjMwIiBzdHJva2U9Im5vbmUiLz48cGF0aCBkPSJNMTQgMjQgMjQgMTJsMTAgMTItMTAgMTJ6Ii8+PHBhdGggZD0iTTE0IDI0aDIwTTI0IDEydjI0IiBzdHJva2U9IiM5ZmIwZmYiLz48L3N2Zz4K",
+      "screenshots": [],
+      "verified": false,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Domin-Studio/Monitorly/releases/download/plugins-v1/domin-studio.activitypub-1.0.0.mplug",
+          "sha256": "0b7d48abc32ed8068f2f3599a402d707359db6da6837ef43513159b983e083ea",
+          "size": 84288,
+          "min_monitorly": ">=0.1.0",
+          "api_version": 1,
+          "changelog": "First release.",
+          "published_at": "2026-12-23",
+          "permissions": [
+            {
+              "id": "http:*",
+              "title": "Connect to any website",
+              "detail": "Can send data to any host on the internet, for example one you enter in its settings.",
+              "sensitive": true
+            },
+            {
+              "id": "private_network",
+              "title": "Reach your private network",
+              "detail": "HTTP requests may go to private and loopback addresses, not only the public internet.",
+              "sensitive": true
+            }
+          ],
+          "capabilities": [
+            "monitor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domin-studio.github-actions",
+      "name": "GitHub Actions",
+      "description": "Watches the latest run of a GitHub Actions workflow and reports failed runs and schedules that stopped running.",
+      "author": "Domin Studio",
+      "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/github-actions",
+      "license": "Apache-2.0",
+      "categories": [
+        "monitors",
+        "development"
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI4IiBmaWxsPSIjMWQyMjMwIiBzdHJva2U9Im5vbmUiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjE1IiByPSI0Ii8+PGNpcmNsZSBjeD0iMzQiIGN5PSIzMyIgcj0iNCIvPjxwYXRoIGQ9Ik0xNCAxOXY4YTYgNiAwIDAgMCA2IDZoMTAiLz48cGF0aCBkPSJtMjcgMTYgMyAzIDYtNyIgc3Ryb2tlPSIjOWZiMGZmIi8+PC9zdmc+Cg==",
+      "screenshots": [],
+      "verified": false,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Domin-Studio/Monitorly/releases/download/plugins-v1/domin-studio.github-actions-1.0.0.mplug",
+          "sha256": "45f6357021cbe10493b7f63b8f9c00ffadbdb4756ccd4a79071aebb28c3def15",
+          "size": 82720,
+          "min_monitorly": ">=0.1.0",
+          "api_version": 1,
+          "changelog": "First release.",
+          "published_at": "2026-12-23",
+          "permissions": [
+            {
+              "id": "http:api.github.com",
+              "title": "Connect to api.github.com",
+              "detail": "Can send and receive data over HTTP with this host.",
+              "sensitive": false
+            }
+          ],
+          "capabilities": [
+            "monitor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domin-studio.github-issues",
+      "name": "GitHub Issues",
+      "description": "Opens a GitHub issue from an automation, comments when the problem returns and closes the issue on recovery.",
+      "author": "Domin Studio",
+      "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/github-issues",
+      "license": "Apache-2.0",
+      "categories": [
+        "automation",
+        "development"
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI4IiBmaWxsPSIjMWQyMjMwIiBzdHJva2U9Im5vbmUiLz48Y2lyY2xlIGN4PSIyNCIgY3k9IjI0IiByPSIxMiIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMjQiIHI9IjMiIHN0cm9rZT0iIzlmYjBmZiIvPjwvc3ZnPgo=",
+      "screenshots": [],
+      "verified": false,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Domin-Studio/Monitorly/releases/download/plugins-v1/domin-studio.github-issues-1.0.0.mplug",
+          "sha256": "ed29c0b2bbc91122968c241171c99e559ee970b5ad513ecb43e0a247ef7a66f4",
+          "size": 87310,
+          "min_monitorly": ">=0.1.0",
+          "api_version": 1,
+          "changelog": "First release.",
+          "published_at": "2026-12-23",
+          "permissions": [
+            {
+              "id": "http:api.github.com",
+              "title": "Connect to api.github.com",
+              "detail": "Can send and receive data over HTTP with this host.",
+              "sensitive": false
+            },
+            {
+              "id": "storage",
+              "title": "Store data",
+              "detail": "Keeps a small amount of its own data in Monitorly.",
+              "sensitive": false
+            }
+          ],
+          "capabilities": [
+            "action"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domin-studio.http-auth",
+      "name": "HTTP sign-in",
+      "description": "Lets people sign in to Monitorly with accounts from your own system, checked by an HTTP endpoint you provide.",
+      "author": "Domin Studio",
+      "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/http-auth",
+      "license": "Apache-2.0",
+      "categories": [
+        "authentication"
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI4IiBmaWxsPSIjMWQyMjMwIiBzdHJva2U9Im5vbmUiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjI4IiByPSI2Ii8+PHBhdGggZD0ibTIyLjUgMjMuNSAxMS0xMW0tNSA1IDUgNSIvPjxwYXRoIGQ9Ik0zNiAzMHY2aC05IiBzdHJva2U9IiM5ZmIwZmYiLz48L3N2Zz4K",
+      "screenshots": [],
+      "verified": false,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Domin-Studio/Monitorly/releases/download/plugins-v1/domin-studio.http-auth-1.0.0.mplug",
+          "sha256": "f73b96d76e587e8d285c6c7d4348a0cac64ee0d115c2235a605fdcc1aad4e384",
+          "size": 80083,
+          "min_monitorly": ">=0.1.0",
+          "api_version": 1,
+          "changelog": "First release.",
+          "published_at": "2026-12-23",
+          "permissions": [
+            {
+              "id": "http:*",
+              "title": "Connect to any website",
+              "detail": "Can send data to any host on the internet, for example one you enter in its settings.",
+              "sensitive": true
+            },
+            {
+              "id": "private_network",
+              "title": "Reach your private network",
+              "detail": "HTTP requests may go to private and loopback addresses, not only the public internet.",
+              "sensitive": true
+            },
+            {
+              "id": "authenticate",
+              "title": "Check sign-in credentials",
+              "detail": "Receives the username and password of people who sign in with this provider, and decides who they are.",
+              "sensitive": true
+            }
+          ],
+          "capabilities": [
+            "auth_provider"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domin-studio.matrix",
+      "name": "Matrix",
+      "description": "Sends notifications to a room on any Matrix homeserver, with optional room mentions.",
+      "author": "Domin Studio",
+      "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/matrix",
+      "license": "Apache-2.0",
+      "categories": [
+        "notifications",
+        "chat"
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI4IiBmaWxsPSIjMWQyMjMwIiBzdHJva2U9Im5vbmUiLz48cGF0aCBkPSJNMTUgMTNoLTR2MjJoNE0zMyAxM2g0djIyaC00Ii8+PHBhdGggZD0iTTE4IDI5di05bTAgM2MwLTQgNi00IDYgMHY2bTAtNmMwLTQgNi00IDYgMHY2IiBzdHJva2U9IiM5ZmIwZmYiLz48L3N2Zz4K",
+      "screenshots": [],
+      "verified": false,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Domin-Studio/Monitorly/releases/download/plugins-v1/domin-studio.matrix-1.0.0.mplug",
+          "sha256": "f4d3cf5d463725675b7e52e422aeead9fb78addc782bbcb9c855a9814c08e988",
+          "size": 80191,
+          "min_monitorly": ">=0.1.0",
+          "api_version": 1,
+          "changelog": "First release.",
+          "published_at": "2026-12-23",
+          "permissions": [
+            {
+              "id": "http:*",
+              "title": "Connect to any website",
+              "detail": "Can send data to any host on the internet, for example one you enter in its settings.",
+              "sensitive": true
+            },
+            {
+              "id": "private_network",
+              "title": "Reach your private network",
+              "detail": "HTTP requests may go to private and loopback addresses, not only the public internet.",
+              "sensitive": true
+            }
+          ],
+          "capabilities": [
+            "notifier"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "domin-studio.slack-status",
+      "name": "Slack status",
+      "description": "Adds Slack to your providers, with its current incidents and maintenance from the official status API.",
+      "author": "Domin Studio",
+      "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/slack-status",
+      "license": "Apache-2.0",
+      "categories": [
+        "providers"
+      ],
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSI4IiBmaWxsPSIjMWQyMjMwIiBzdHJva2U9Im5vbmUiLz48cGF0aCBkPSJNMTIgMTRoMjR2MTZIMjNsLTYgNnYtNmgtNXoiLz48cGF0aCBkPSJNMTcgMjJoNGwyLTQgMyA4IDItNGgzIiBzdHJva2U9IiM5ZmIwZmYiLz48L3N2Zz4K",
+      "screenshots": [],
+      "verified": false,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Domin-Studio/Monitorly/releases/download/plugins-v1/domin-studio.slack-status-1.0.0.mplug",
+          "sha256": "5cdd9f26bb7581ad36e29381411bad32fdf8b9835f179a6886e7c513d8ef5181",
+          "size": 84299,
+          "min_monitorly": ">=0.1.0",
+          "api_version": 1,
+          "changelog": "First release.",
+          "published_at": "2026-12-23",
+          "permissions": [
+            {
+              "id": "http:slack-status.com",
+              "title": "Connect to slack-status.com",
+              "detail": "Can send and receive data over HTTP with this host.",
+              "sensitive": false
+            }
+          ],
+          "capabilities": [
+            "provider"
+          ]
+        }
+      ]
+    }
+  ]
+}

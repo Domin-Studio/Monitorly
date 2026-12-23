@@ -1,0 +1,28 @@
+{
+  "id": "domin-studio.slack-status",
+  "name": "Slack status",
+  "version": "1.0.0",
+  "api_version": 1,
+  "min_monitorly": ">=0.1.0",
+  "description": "Adds Slack to your providers, with its current incidents and maintenance from the official status API.",
+  "author": "Domin Studio",
+  "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/slack-status",
+  "license": "Apache-2.0",
+  "categories": [
+    "providers"
+  ],
+  "capabilities": [
+    {
+      "type": "provider",
+      "id": "slack",
+      "name": "Slack",
+      "website": "https://slack-status.com"
+    }
+  ],
+  "permissions": {
+    "http": [
+      "slack-status.com"
+    ]
+  },
+  "changelog": "First release."
+}

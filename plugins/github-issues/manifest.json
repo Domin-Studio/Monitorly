@@ -1,0 +1,110 @@
+{
+  "id": "domin-studio.github-issues",
+  "name": "GitHub Issues",
+  "version": "1.0.0",
+  "api_version": 1,
+  "min_monitorly": ">=0.1.0",
+  "description": "Opens a GitHub issue from an automation, comments when the problem returns and closes the issue on recovery.",
+  "author": "Domin Studio",
+  "homepage": "https://github.com/Domin-Studio/Monitorly/tree/main/plugins/github-issues",
+  "license": "Apache-2.0",
+  "categories": [
+    "automation",
+    "development"
+  ],
+  "capabilities": [
+    {
+      "type": "action",
+      "id": "create_issue",
+      "name": "Create GitHub issue",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "title": "Description",
+            "description": "Markdown."
+          },
+          "labels": {
+            "type": "array",
+            "title": "Labels",
+            "items": {
+              "type": "string"
+            }
+          },
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Identifies the problem, for example the monitor ID. While an issue with the same key is open, a comment is added to it instead."
+          },
+          "repository": {
+            "type": "string",
+            "title": "Repository",
+            "description": "As owner/name. Leave empty to use the one from the plugin settings."
+          }
+        }
+      }
+    },
+    {
+      "type": "action",
+      "id": "close_issue",
+      "name": "Close GitHub issue",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "The key used when the issue was created."
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment",
+            "description": "Added before closing."
+          },
+          "repository": {
+            "type": "string",
+            "title": "Repository",
+            "description": "As owner/name. Leave empty to use the one from the plugin settings."
+          }
+        }
+      }
+    }
+  ],
+  "permissions": {
+    "http": [
+      "api.github.com"
+    ],
+    "storage": true
+  },
+  "settings_schema": {
+    "type": "object",
+    "required": [
+      "token"
+    ],
+    "properties": {
+      "token": {
+        "type": "string",
+        "title": "Access token",
+        "description": "A fine-grained token with read and write access to Issues.",
+        "format": "password"
+      },
+      "repository": {
+        "type": "string",
+        "title": "Default repository",
+        "description": "As owner/name."
+      }
+    }
+  },
+  "changelog": "First release."
+}
