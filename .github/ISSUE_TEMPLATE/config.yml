@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/Domin-Studio/Monitorly/discussions
+    about: Ask for help or talk about something that is not a bug
+  - name: Security problem
+    url: https://github.com/Domin-Studio/Monitorly/security/advisories/new
+    about: Report it privately
