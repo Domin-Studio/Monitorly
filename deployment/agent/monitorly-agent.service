@@ -1,0 +1,42 @@
+[Unit]
+Description=Monitorly agent
+Documentation=https://github.com/Domin-Studio/Monitorly/blob/main/docs/agents.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=monitorly-agent
+Group=monitorly-agent
+ExecStart=/usr/local/bin/monitorly-agent run
+Restart=always
+RestartSec=5
+StateDirectory=monitorly-agent
+TimeoutStopSec=20
+
+# Ping needs raw sockets on some distributions. Nothing else is granted.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+UMask=0022
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

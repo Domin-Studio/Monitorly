@@ -1,0 +1,10 @@
+[Unit]
+Description=Check daily for a new Monitorly agent release
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=6h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

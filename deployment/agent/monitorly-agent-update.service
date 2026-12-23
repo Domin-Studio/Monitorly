@@ -1,0 +1,18 @@
+[Unit]
+Description=Install a new Monitorly agent release
+Documentation=https://github.com/Domin-Studio/Monitorly/blob/main/docs/agents.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Skips the rest unless auto_update = true and a newer release exists.
+ExecCondition=/usr/local/bin/monitorly-agent update --check --unattended
+ExecStart=/usr/local/bin/monitorly-agent update --unattended
+ExecStartPost=/usr/bin/env systemctl try-restart monitorly-agent.service
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/usr/local/bin
+ProtectHome=true
+PrivateTmp=true
