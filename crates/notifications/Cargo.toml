@@ -12,17 +12,15 @@ authors.workspace = true
 workspace = true
 
 [dependencies]
-async-trait.workspace = true
 chrono.workspace = true
 hex.workspace = true
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "tokio1-rustls", "ring", "rustls-native-certs"] }
 monitorly-core.workspace = true
 monitorly-security.workspace = true
 reqwest.workspace = true
-rustls.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 thiserror.workspace = true
 tokio.workspace = true
-tracing.workspace = true
 url.workspace = true
