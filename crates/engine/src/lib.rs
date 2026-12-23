@@ -1,14 +1,9 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! Decision logic without I/O. The server feeds in results and clocks; this crate decides what they
+//! mean. Keeping it pure makes every rule below directly testable.
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub mod alerts;
+pub mod heartbeat;
+pub mod state;
+pub mod template;
+pub mod time;
+pub mod uptime;

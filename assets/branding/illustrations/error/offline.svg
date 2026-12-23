@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img">
+<title>Offline: the server cannot be reached</title>
+<path fill="none" stroke="var(--text,#131722)" stroke-width="2" d="M15 47H89V113H15zM15 59H89M90 80H108"/>
+<path fill="none" stroke="var(--text-3,#687084)" stroke-width="1.5" stroke-dasharray="3 2.5" d="M24.75 72.75h6.5v26.5h-6.5zM36.75 72.75h6.5v26.5h-6.5zM48.75 72.75h6.5v26.5h-6.5zM60.75 72.75h6.5v26.5h-6.5zM120 80H140"/>
+<path fill="var(--text,#131722)" d="M168 40h56v80h-56zM108 60L116 60V92L108 100z"/>
+<path fill="none" stroke="var(--accent,#2f4de0)" stroke-width="2" d="M150 80H168"/>
+<path fill="var(--accent,#2f4de0)" d="M142 68L150 60V100L142 100z"/>
+<path fill="var(--surface,#ffffff)" d="M180 56h8v28h-8zM192 56h8v28h-8zM204 56h8v28h-8z"/>
+</svg>

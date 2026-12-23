@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img">
+<title>Distributed monitoring: agents dial out to the server, run checks locally and return results</title>
+<path fill="#ffffff" d="M0 0h1200v560h-1200z"/>
+<path fill="none" stroke="#131722" stroke-width="2" d="M24 24h424v512h-424z"/>
+<path fill="#131722" d="M24 24h424v44h-424z"/>
+<path fill="#ffffff" d="M38 34h4v24H38zM44 34l4 4v12L44 46zM50 40l2 2 2 -2v12l-2 2 -2 -2zM60 34v12l-4 4V38z"/><path fill="#5b75ff" d="M62 34h4v24h-4z"/>
+<text x="80" y="52" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#ffffff">Monitorly server</text>
+<path fill="#ffffff" d="M48 92h376v76h-376z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M48 92h376v76h-376z"/>
+<text x="64" y="126" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Owns the schedule</text>
+<text x="64" y="147" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Agents run only the checks they are handed</text>
+<text x="48" y="208" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Results for one monitor</text>
+<text x="48" y="247" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Main server</text>
+<path fill="#b9c0ce" d="M164 226h16v32h-16zM188 226h16v32h-16zM212 226h16v32h-16zM236 226h16v32h-16zM260 226h16v32h-16zM284 226h16v32h-16zM308 226h16v32h-16zM332 226h16v32h-16zM356 226h16v32h-16zM164 278h16v32h-16zM188 278h16v32h-16zM212 278h16v32h-16zM260 278h16v32h-16zM284 278h16v32h-16zM308 278h16v32h-16zM332 278h16v32h-16zM356 278h16v32h-16zM164 330h16v32h-16zM188 330h16v32h-16zM212 330h16v32h-16zM236 330h16v32h-16zM260 330h16v32h-16zM284 330h16v32h-16zM308 330h16v32h-16zM332 330h16v32h-16zM356 330h16v32h-16zM380 330h16v32h-16zM404 330h16v32h-16z"/>
+<path fill="#c8372d" d="M380 226L396 226V232L380 248zM380 252L396 236V258L380 258zM404 226L420 226V232L404 248zM404 252L420 236V258L404 258zM236 278L252 278V284L236 300zM236 304L252 288V310L236 310zM380 278L396 278V284L380 300zM380 304L396 288V310L380 310zM404 278L420 278V284L404 300zM404 304L420 288V310L404 310zM380 402L396 402V416L380 432zM380 436L396 420V450L380 450zM404 402L420 402V416L404 432zM404 436L420 420V450L404 450z"/>
+<text x="48" y="299" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Agent A</text>
+<text x="48" y="351" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Agent B</text>
+<path fill="none" stroke="#dde1e9" stroke-width="2" d="M48 385H424"/>
+<text x="48" y="431" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="16" font-weight="650" fill="#131722">Majority</text>
+<path fill="#131722" d="M164 402h16v48h-16zM188 402h16v48h-16zM212 402h16v48h-16zM236 402h16v48h-16zM260 402h16v48h-16zM284 402h16v48h-16zM308 402h16v48h-16zM332 402h16v48h-16zM356 402h16v48h-16z"/>
+<text x="48" y="486" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Quorum is set per monitor: any, majority or all</text>
+<text x="48" y="506" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">locations must agree before it is down.</text>
+<path fill="none" stroke="#687084" stroke-width="1.5" stroke-dasharray="6 4" d="M680.75 24.75H1175.25V167.25H680.75z"/>
+<text x="700" y="52" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Office network</text>
+<path fill="#ffffff" d="M700 68h136v76h-136z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="1.5" d="M700 68h136v76h-136z"/>
+<text x="716" y="102" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Agent A</text>
+<text x="716" y="123" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Local policy</text>
+<path fill="#ffffff" d="M900 68h256v76h-256z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M900 68h256v76h-256z"/>
+<text x="916" y="102" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Checked here</text>
+<text x="916" y="123" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Internal web app, printers, VPN</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M837 106L898 106M891 99L898 106L891 113"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M698 106L450 106M457 113L450 106L457 99"/>
+<path fill="none" stroke="#687084" stroke-width="1.5" stroke-dasharray="6 4" d="M680.75 208.75H1175.25V351.25H680.75z"/>
+<text x="700" y="236" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Another region</text>
+<path fill="#ffffff" d="M700 252h136v76h-136z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="1.5" d="M700 252h136v76h-136z"/>
+<text x="716" y="286" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Agent B</text>
+<text x="716" y="307" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Local policy</text>
+<path fill="#ffffff" d="M900 252h256v76h-256z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M900 252h256v76h-256z"/>
+<text x="916" y="286" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Checked here</text>
+<text x="916" y="307" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Public site, seen from elsewhere</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M837 290L898 290M891 283L898 290L891 297"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M698 290L450 290M457 297L450 290L457 283"/>
+<path fill="none" stroke="#687084" stroke-width="1.5" stroke-dasharray="6 4" d="M680.75 392.75H1175.25V535.25H680.75z"/>
+<text x="700" y="420" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Private host</text>
+<path fill="#ffffff" d="M700 436h136v76h-136z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="1.5" d="M700 436h136v76h-136z"/>
+<text x="716" y="470" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Agent C</text>
+<text x="716" y="491" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Local policy</text>
+<path fill="#ffffff" d="M900 436h256v76h-256z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M900 436h256v76h-256z"/>
+<text x="916" y="470" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Checked here</text>
+<text x="916" y="491" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Containers, processes, disk, memory</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M837 474L898 474M891 467L898 474L891 481"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M698 474L450 474M457 481L450 474L457 467"/>
+<text x="565" y="92" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#2a45cc" text-anchor="middle">Outbound WebSocket</text>
+<text x="565" y="128" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265" text-anchor="middle">No open ports</text>
+<text x="565" y="276" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#2a45cc" text-anchor="middle">Checks in, results out</text>
+<text x="565" y="312" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265" text-anchor="middle">Over the same connection</text>
+<text x="565" y="460" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#2a45cc" text-anchor="middle">Host metrics</text>
+<text x="565" y="496" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265" text-anchor="middle">Every 30 seconds</text>
+</svg>

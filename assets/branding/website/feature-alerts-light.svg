@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img">
+<title>One outage reaches the right channels</title>
+<path fill="#b9c0ce" d="M26 28h8v56h-8zM38 28h8v56h-8zM50 28h8v56h-8zM62 28h8v56h-8zM74 28h8v56h-8zM86 28h8v56h-8zM98 28h8v56h-8zM110 28h8v56h-8zM122 28h8v56h-8zM134 28h8v56h-8zM146 28h8v56h-8zM158 28h8v56h-8zM170 28h8v56h-8zM182 28h8v56h-8zM194 28h8v56h-8zM206 28h8v56h-8zM218 28h8v56h-8zM230 28h8v56h-8zM242 28h8v56h-8zM254 28h8v56h-8zM266 28h8v56h-8zM278 28h8v56h-8zM290 28h8v56h-8zM302 28h8v56h-8zM314 28h8v56h-8zM326 28h8v56h-8zM338 28h8v56h-8zM350 28h8v56h-8z"/>
+<path fill="#c8372d" d="M362 28L370 28V50L362 58zM362 62L370 54V84L362 84zM374 28L382 28V50L374 58zM374 62L382 54V84L374 84zM386 28L394 28V50L386 58zM386 62L394 54V84L386 84z"/>
+<path fill="#131722" d="M398 28h8v56h-8zM410 28h8v56h-8zM422 28h8v56h-8zM434 28h8v56h-8zM446 28h8v56h-8zM37 172h56v72h-56z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M378 92V128M65 128H415M65 127V160M58 153l7 7 7 -7"/>
+<text x="65" y="270" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Email</text>
+<path fill="#ffffff" d="M49 190h32v4h-32zM49 200h32v4h-32zM49 210h18v4h-18z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M135 127V160M128 153l7 7 7 -7"/>
+<path fill="#131722" d="M107 172h56v72h-56z"/>
+<text x="135" y="270" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Slack</text>
+<path fill="#ffffff" d="M119 190h32v4h-32zM119 200h32v4h-32zM119 210h18v4h-18z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M205 127V160M198 153l7 7 7 -7"/>
+<path fill="#131722" d="M177 172h56v72h-56z"/>
+<text x="205" y="270" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Discord</text>
+<path fill="#ffffff" d="M189 190h32v4h-32zM189 200h32v4h-32zM189 210h18v4h-18z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M275 127V160M268 153l7 7 7 -7"/>
+<path fill="#131722" d="M247 172h56v72h-56z"/>
+<text x="275" y="270" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Telegram</text>
+<path fill="#ffffff" d="M259 190h32v4h-32zM259 200h32v4h-32zM259 210h18v4h-18z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M345 127V160M338 153l7 7 7 -7"/>
+<path fill="#131722" d="M317 172h56v72h-56z"/>
+<text x="345" y="270" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Teams</text>
+<path fill="#ffffff" d="M329 190h32v4h-32zM329 200h32v4h-32zM329 210h18v4h-18z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M415 127V160M408 153l7 7 7 -7"/>
+<path fill="#131722" d="M387 172h56v72h-56z"/>
+<text x="415" y="270" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Webhook</text>
+<path fill="#ffffff" d="M399 190h32v4h-32zM399 200h32v4h-32zM399 210h18v4h-18z"/>
+</svg>

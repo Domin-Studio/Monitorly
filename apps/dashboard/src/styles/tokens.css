@@ -16,9 +16,9 @@
   --accent-text: #2a45cc;
   --accent-soft: #e8ecff;
   --on-accent: #ffffff;
-  --up: #1a8754;
+  --up: #177a4b;
   --up-soft: #e2f3ea;
-  --degraded: #a5670f;
+  --degraded: #965c0c;
   --degraded-soft: #fbefd9;
   --down: #c8372d;
   --down-soft: #fce8e6;
@@ -77,4 +77,26 @@
   --maintenance-soft: #263040;
   --pending: #7b859b;
   --shadow-pop: 0 10px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+/* Status hues that stay readable as small text on their own soft background. */
+:root {
+  --up-text: #14693f;
+  --degraded-text: #80500a;
+  --down-text: #a92a21;
+}
+[data-theme="dark"] {
+  --up-text: #5fcf98;
+  --degraded-text: #e9b75c;
+  --down-text: #f7948b;
+}
+
+/* Chart series, validated for colour vision deficiencies as a pair in both themes. */
+:root {
+  --series-1: #2f4de0;
+  --series-2: #c96a12;
+}
+[data-theme="dark"] {
+  --series-1: #5b75ff;
+  --series-2: #d98324;
 }

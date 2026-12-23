@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img">
+<title>Monitorly</title>
+<rect width="512" height="512" rx="112" fill="#131722"/>
+<path fill="#ffffff" d="M95 118h46v276H95zM164 118l46 46v138L164 256zM233 187l23 23 23 -23v138l-23 23 -23 -23zM348 118v138l-46 46V164z"/><path fill="#5b75ff" d="M371 118h46v276h-46z"/>
+</svg>

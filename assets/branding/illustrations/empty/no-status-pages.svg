@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img">
+<title>No status pages yet</title>
+<path fill="none" stroke="var(--text,#131722)" stroke-width="2" d="M37 19H203V141H37zM37 35H203"/>
+<path fill="var(--text,#131722)" d="M44 25h4v4h-4zM52 25h4v4h-4zM50 47h52v8h-52z"/>
+<path fill="var(--border-strong,#b9c0ce)" d="M50 60h32v4h-32z"/>
+<path fill="none" stroke="var(--text-3,#687084)" stroke-width="1.5" stroke-dasharray="3 2.5" d="M50.75 76.75h6.5v18.5h-6.5zM62.75 76.75h6.5v18.5h-6.5zM74.75 76.75h6.5v18.5h-6.5zM86.75 76.75h6.5v18.5h-6.5zM98.75 76.75h6.5v18.5h-6.5zM110.75 76.75h6.5v18.5h-6.5zM122.75 76.75h6.5v18.5h-6.5zM134.75 76.75h6.5v18.5h-6.5zM146.75 76.75h6.5v18.5h-6.5zM158.75 76.75h6.5v18.5h-6.5zM170.75 76.75h6.5v18.5h-6.5zM50.75 108.75h6.5v18.5h-6.5zM62.75 108.75h6.5v18.5h-6.5zM74.75 108.75h6.5v18.5h-6.5zM86.75 108.75h6.5v18.5h-6.5zM98.75 108.75h6.5v18.5h-6.5zM110.75 108.75h6.5v18.5h-6.5zM122.75 108.75h6.5v18.5h-6.5zM134.75 108.75h6.5v18.5h-6.5zM146.75 108.75h6.5v18.5h-6.5zM158.75 108.75h6.5v18.5h-6.5zM170.75 108.75h6.5v18.5h-6.5zM182.75 108.75h6.5v18.5h-6.5z"/>
+<path fill="var(--accent,#2f4de0)" d="M182 76h8v20h-8z"/>
+</svg>

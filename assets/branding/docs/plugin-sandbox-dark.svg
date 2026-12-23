@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" role="img">
+<title>Plugin sandbox: a package is inspected, an administrator grants permissions, and the module reaches only what was granted</title>
+<path fill="#0e1118" d="M0 0h1200v540h-1200z"/>
+<path fill="#161a24" d="M24 24h256v96h-256z"/>
+<path fill="none" stroke="#414b63" stroke-width="1.5" d="M24 24h256v96h-256z"/>
+<text x="40" y="58" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#e9ecf3">Plugin package</text>
+<text x="40" y="79" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Manifest, WebAssembly</text>
+<text x="40" y="98" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">module and signature</text>
+<path fill="none" stroke="#e9ecf3" stroke-width="2" d="M152 121L152 166M145 159L152 166L159 159"/>
+<path fill="#161a24" d="M24 168h256v96h-256z"/>
+<path fill="none" stroke="#414b63" stroke-width="1.5" d="M24 168h256v96h-256z"/>
+<text x="40" y="202" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#e9ecf3">Inspect</text>
+<text x="40" y="223" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Compatibility and trust:</text>
+<text x="40" y="242" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">verified, signed or unsigned</text>
+<path fill="none" stroke="#e9ecf3" stroke-width="2" d="M152 265L152 310M145 303L152 310L159 303"/>
+<path fill="#161a24" d="M24 312h256v96h-256z"/>
+<path fill="none" stroke="#414b63" stroke-width="1.5" d="M24 312h256v96h-256z"/>
+<text x="40" y="346" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#e9ecf3">Consent</text>
+<text x="40" y="367" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">An administrator grants</text>
+<text x="40" y="386" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">each permission</text>
+<path fill="none" stroke="#e9ecf3" stroke-width="2" d="M281 360L350 360L350 232L406 232M399 225L406 232L399 239M384 24h792v492h-792z"/>
+<path fill="#e9ecf3" d="M384 24h792v44h-792z"/>
+<path fill="#161a24" d="M398 34h4v24H398zM404 34l4 4v12L404 46zM410 40l2 2 2 -2v12l-2 2 -2 -2zM420 34v12l-4 4V38z"/><path fill="#2f4de0" d="M422 34h4v24h-4z"/>
+<text x="440" y="52" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#161a24">Monitorly server</text>
+<path fill="none" stroke="#8a93a8" stroke-width="1.5" stroke-dasharray="6 4" d="M408.75 92.75H1151.25V292.25H408.75z"/>
+<text x="428" y="120" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="600" fill="#b0b8c9">WebAssembly sandbox</text>
+<path fill="#5b75ff" d="M428 140H1112L1132 160V244H428z"/>
+<text x="452" y="182" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="18" font-weight="400" fill="#161a24">plugin.wasm</text>
+<text x="452" y="210" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="15" font-weight="400" fill="#161a24">Monitor types, channels, provider feeds, widgets, status page blocks</text>
+<path fill="#5b75ff" d="M508 244h16v140h-16zM696 244h16v140h-16zM884 244h16v24h-16zM1056 244h16v140h-16z"/>
+<path fill="none" stroke="#8a93a8" stroke-width="1.5" stroke-dasharray="3 2.5" d="M884.75 284.75h14.5v98.5h-14.5z"/>
+<text x="536" y="340" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Granted</text>
+<text x="724" y="340" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Granted</text>
+<text x="912" y="340" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Not granted</text>
+<text x="1084" y="340" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Granted</text>
+<path fill="#e9ecf3" d="M408 384h744v44h-744z"/>
+<text x="428" y="412" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="16" font-weight="600" fill="#161a24">Host functions: the only way out of the sandbox</text>
+<text x="428" y="462" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">HTTP requests reach only the granted hosts. Private addresses need a permission of their own.</text>
+<text x="428" y="484" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">What the module returns is data: Monitorly draws the widgets, and no plugin code runs in the browser.</text>
+</svg>

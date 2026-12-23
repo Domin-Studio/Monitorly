@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" role="img">
+<title>Heartbeat flow: a job reports each run, and a missing report raises an alert after the grace period</title>
+<path fill="#0e1118" d="M0 0h1200v500h-1200z"/>
+<text x="24" y="98" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#e9ecf3">Your job</text>
+<text x="24" y="234" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#e9ecf3">Monitorly</text>
+<text x="24" y="406" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#e9ecf3">Events</text>
+<path fill="none" stroke="#283042" stroke-width="2" d="M24 160H1176M24 332H1176"/>
+<path fill="none" stroke="#414b63" stroke-width="1.5" stroke-dasharray="3 5" d="M212 40V452M404 40V452M596 40V452M788 40V452M980 40V452"/>
+<text x="212" y="28" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9" text-anchor="middle">Expected</text>
+<text x="404" y="28" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9" text-anchor="middle">Expected</text>
+<text x="596" y="28" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9" text-anchor="middle">Expected</text>
+<text x="788" y="28" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9" text-anchor="middle">Expected</text>
+<text x="980" y="28" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9" text-anchor="middle">Expected</text>
+<path fill="#e9ecf3" d="M212 72h64v40h-64zM404 72h64v40h-64zM980 72h64v40h-64zM1028 212h16v80h-16zM1052 212h16v80h-16zM1076 212h16v80h-16zM1100 212h16v80h-16zM1124 212h16v80h-16zM1148 212h16v80h-16z"/>
+<path fill="none" stroke="#e9ecf3" stroke-width="2" d="M212 112L212 206M205 199L212 206L219 199M404 112L404 206M397 199L404 206L411 199M980 112L980 206M973 199L980 206L987 199M676 326L676 382M669 375L676 382L683 375M1036 326L1036 382M1029 375L1036 382L1043 375"/>
+<path fill="none" stroke="#5b75ff" stroke-width="2" d="M276 112L276 206M269 199L276 206L283 199M468 112L468 206M461 199L468 206L475 199M1044 112L1044 206M1037 199L1044 206L1051 199"/>
+<text x="220" y="146" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="13" font-weight="400" fill="#b0b8c9">/start</text>
+<text x="284" y="146" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="13" font-weight="400" fill="#9fb0ff">/success</text>
+<text x="412" y="146" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="13" font-weight="400" fill="#b0b8c9">/start</text>
+<text x="476" y="146" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="13" font-weight="400" fill="#9fb0ff">/success</text>
+<text x="988" y="146" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="13" font-weight="400" fill="#b0b8c9">/start</text>
+<text x="1052" y="146" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="13" font-weight="400" fill="#9fb0ff">/success</text>
+<path fill="none" stroke="#8a93a8" stroke-width="1.5" stroke-dasharray="3 2.5" d="M596 72.75h64v38.5h-64zM788 72.75h64v38.5h-64z"/>
+<text x="604" y="138" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">The job never ran</text>
+<path fill="#414b63" d="M212 212h16v80h-16zM236 212h16v80h-16zM260 212h16v80h-16zM284 212h16v80h-16zM308 212h16v80h-16zM332 212h16v80h-16zM356 212h16v80h-16zM380 212h16v80h-16zM404 212h16v80h-16zM428 212h16v80h-16zM452 212h16v80h-16zM476 212h16v80h-16zM500 212h16v80h-16zM524 212h16v80h-16zM548 212h16v80h-16zM572 212h16v80h-16z"/>
+<path fill="#e0a63f" d="M596 212h8l-8 8zM596 228l16 -16v8l-16 16zM596 244l16 -16v8l-16 16zM596 260l16 -16v8l-16 16zM596 276l16 -16v8l-16 16zM596 292l16 -16v8l-8 8zM620 212h8l-8 8zM620 228l16 -16v8l-16 16zM620 244l16 -16v8l-16 16zM620 260l16 -16v8l-16 16zM620 276l16 -16v8l-16 16zM620 292l16 -16v8l-8 8zM644 212h8l-8 8zM644 228l16 -16v8l-16 16zM644 244l16 -16v8l-16 16zM644 260l16 -16v8l-16 16zM644 276l16 -16v8l-16 16zM644 292l16 -16v8l-8 8z"/>
+<path fill="#f0746a" d="M668 212L684 212V242L668 258zM668 262L684 246V292L668 292zM692 212L708 212V242L692 258zM692 262L708 246V292L692 292zM716 212L732 212V242L716 258zM716 262L732 246V292L716 292zM740 212L756 212V242L740 258zM740 262L756 246V292L740 292zM764 212L780 212V242L764 258zM764 262L780 246V292L764 292zM788 212L804 212V242L788 258zM788 262L804 246V292L788 292zM812 212L828 212V242L812 258zM812 262L828 246V292L812 292zM836 212L852 212V242L836 258zM836 262L852 246V292L836 292zM860 212L876 212V242L860 258zM860 262L876 246V292L860 292zM884 212L900 212V242L884 258zM884 262L900 246V292L884 292zM908 212L924 212V242L908 258zM908 262L924 246V292L908 292zM932 212L948 212V242L932 258zM932 262L948 246V292L932 292zM956 212L972 212V242L956 258zM956 262L972 246V292L956 292zM980 212L996 212V242L980 258zM980 262L996 246V292L980 292zM1004 212L1020 212V242L1004 258zM1004 262L1020 246V292L1004 292z"/>
+<text x="220" y="318" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Up</text>
+<text x="604" y="318" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Grace</text>
+<text x="668" y="318" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Down</text>
+<text x="1028" y="318" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Up</text>
+<path fill="#161a24" d="M668 384h208v68h-208z"/>
+<path fill="none" stroke="#414b63" stroke-width="1.5" d="M668 384h208v68h-208z"/>
+<text x="682" y="412" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="14" font-weight="400" fill="#e9ecf3">heartbeat.missed</text>
+<text x="682" y="435" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Sent to your channels</text>
+<path fill="#161a24" d="M968 384h208v68h-208z"/>
+<path fill="none" stroke="#414b63" stroke-width="1.5" d="M968 384h208v68h-208z"/>
+<text x="982" y="412" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="14" font-weight="400" fill="#e9ecf3">monitor.up</text>
+<text x="982" y="435" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">Recovery is sent too</text>
+<text x="24" y="484" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#b0b8c9">A job may also call /fail, or report a non-zero exit code, to raise the alert at once.</text>
+</svg>

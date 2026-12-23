@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img">
+<title>Maintenance in progress</title>
+<path fill="#131722" d="M14 92h8v48h-8zM26 92h8v48h-8zM38 92h8v48h-8zM50 92h8v48h-8zM62 92h8v48h-8zM74 92h8v48h-8zM86 92h8v48h-8zM98 92h8v48h-8zM110 92h8v48h-8zM122 92h8v48h-8zM134 92h8v48h-8zM158 92h8v48h-8zM170 92h8v48h-8zM182 92h8v48h-8zM194 92h8v48h-8zM206 92h8v48h-8zM218 92h8v48h-8z"/>
+<path fill="none" stroke="#687084" stroke-width="1.5" stroke-dasharray="3 2.5" d="M146.75 92.75h6.5v46.5h-6.5z"/>
+<path fill="none" stroke="#131722" stroke-width="2" d="M50 92V19M66 92V19M49 20H190M50 36L66 20M50 52L66 36M50 68L66 52M50 84L66 68M82 20L66 36M150 20V32"/>
+<path fill="#2f4de0" d="M146 32h8v48h-8z"/>
+</svg>

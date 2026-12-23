@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" role="img">
+<title>No agents connected</title>
+<path fill="#131722" d="M26 44h64v72h-64z"/>
+<path fill="none" stroke="#687084" stroke-width="1.5" stroke-dasharray="3 2.5" d="M158.75 20.75h54.5v30.5h-54.5zM158.75 108.75h54.5v30.5h-54.5zM158 36H138L120 54V64H90M158 124H138L120 106V96H90"/>
+<path fill="#b9c0ce" d="M168 30h8v12h-8zM180 30h8v12h-8zM192 30h8v12h-8zM168 118h8v12h-8zM180 118h8v12h-8zM192 118h8v12h-8z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M159 65h54v30h-54zM158 80H95M103 72l-8 8 8 8"/>
+<path fill="#2f4de0" d="M168 74h8v12h-8zM180 74h8v12h-8zM192 74h8v12h-8z"/>
+<path fill="#ffffff" d="M42.25 66.5L46.75 66.5L46.75 93.5L42.25 93.5zM49 66.5L53.5 71L53.5 84.5L49 80zM55.75 73.25L58 75.5L60.25 73.25L60.25 86.75L58 89L55.75 86.75zM67 66.5L67 80L62.5 84.5L62.5 71zM69.25 66.5L73.75 66.5L73.75 93.5L69.25 93.5z"/>
+</svg>

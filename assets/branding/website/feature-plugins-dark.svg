@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img">
+<title>A plugin gets only the connections it was granted</title>
+<path fill="none" stroke="#8a93a8" stroke-width="1.5" stroke-dasharray="6 4" d="M57 33H423V165H57z"/>
+<path fill="#5b75ff" d="M112 72H352L368 88V136H112zM152 136h16v88h-16zM208 136h16v88h-16zM264 136h16v88h-16zM320 136h16v20h-16z"/>
+<path fill="#e9ecf3" d="M56 224h368v64h-368z"/>
+<path fill="none" stroke="#8a93a8" stroke-width="1.5" stroke-dasharray="3 2.5" d="M320.75 172.75h14.5v50.5h-14.5z"/>
+<text x="72" y="54" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#b0b8c9">Sandbox</text>
+<text x="136" y="110" font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="16" font-weight="400" fill="#161a24">plugin.wasm</text>
+<text x="80" y="262" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="16" font-weight="600" fill="#161a24">Host functions</text>
+<text x="348" y="203" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#b0b8c9">Not granted</text>
+<text x="140" y="203" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#b0b8c9" text-anchor="end">Granted</text>
+</svg>

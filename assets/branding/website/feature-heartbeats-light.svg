@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img">
+<title>Heartbeats notice the job that never ran</title>
+<path fill="#b9c0ce" d="M24 104h16v96h-16zM88 104h16v96h-16zM152 104h16v96h-16z"/>
+<path fill="#131722" d="M216 104h16v96h-16zM280 104h16v96h-16z"/>
+<path fill="none" stroke="#687084" stroke-width="1.5" stroke-dasharray="3 2.5" d="M344.75 104.75h14.5v94.5h-14.5z"/>
+<path fill="#a5670f" d="M376 104h8l-8 8zM376 120l16 -16v8l-16 16zM376 136l16 -16v8l-16 16zM376 152l16 -16v8l-16 16zM376 168l16 -16v8l-16 16zM376 184l16 -16v8l-16 16zM376 200l16 -16v8l-8 8zM400 104h8l-8 8zM400 120l16 -16v8l-16 16zM400 136l16 -16v8l-16 16zM400 152l16 -16v8l-16 16zM400 168l16 -16v8l-16 16zM400 184l16 -16v8l-16 16zM400 200l16 -16v8l-8 8z"/>
+<path fill="#c8372d" d="M440 104L456 104V142L440 158zM440 162L456 146V200L440 200z"/>
+<path fill="none" stroke="#dde1e9" stroke-width="2" d="M24 217H456"/>
+<text x="24" y="246" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265">Received</text>
+<text x="352" y="84" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Expected</text>
+<text x="396" y="246" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="middle">Grace</text>
+<text x="456" y="84" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="500" fill="#4a5265" text-anchor="end">Missed</text>
+</svg>

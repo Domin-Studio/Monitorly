@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 744" role="img">
+<title>Monitorly architecture: one server process, one SQL database, optional agents</title>
+<path fill="#ffffff" d="M0 0h1200v744h-1200z"/>
+<path fill="none" stroke="#131722" stroke-width="2" d="M320 24h560v576h-560z"/>
+<path fill="#131722" d="M320 24h560v44h-560z"/>
+<path fill="#ffffff" d="M334 34h4v24H334zM340 34l4 4v12L340 46zM346 40l2 2 2 -2v12l-2 2 -2 -2zM356 34v12l-4 4V38z"/><path fill="#5b75ff" d="M358 34h4v24h-4z"/>
+<text x="376" y="52" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#ffffff">Monitorly server, one Rust process</text>
+<path fill="#ffffff" d="M344 92h152v484h-152z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M344 92h152v484h-152z"/>
+<text x="360" y="280" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">HTTP</text>
+<text x="360" y="301" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Dashboard</text>
+<text x="360" y="320" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">REST API</text>
+<text x="360" y="339" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Live updates</text>
+<text x="360" y="358" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Status pages</text>
+<text x="360" y="377" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Heartbeat API</text>
+<text x="360" y="396" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Agent endpoint</text>
+<path fill="#ffffff" d="M560 92h296v84h-296z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M560 92h296v84h-296z"/>
+<text x="576" y="130" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Scheduler</text>
+<text x="576" y="151" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Runs checks, or hands them to agents</text>
+<path fill="#ffffff" d="M560 192h296v84h-296z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M560 192h296v84h-296z"/>
+<text x="576" y="230" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Engine</text>
+<text x="576" y="251" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Status, quorum, incidents and events</text>
+<path fill="#ffffff" d="M560 292h296v84h-296z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M560 292h296v84h-296z"/>
+<text x="576" y="330" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Notification queue</text>
+<text x="576" y="351" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Rules, retries and the delivery log</text>
+<path fill="#ffffff" d="M560 392h296v84h-296z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M560 392h296v84h-296z"/>
+<text x="576" y="430" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Provider poller</text>
+<text x="576" y="451" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Cloud and SaaS status feeds</text>
+<path fill="#ffffff" d="M560 492h296v84h-296z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M560 492h296v84h-296z"/>
+<text x="576" y="530" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">WebAssembly plugin host</text>
+<text x="576" y="551" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Adds checks, channels, feeds and widgets</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M708 176L708 190M701 183L708 190L715 183M708 276L708 290M701 283L708 290L715 283M498 220L558 220M551 213L558 220L551 227M558 248L498 248M505 255L498 248L505 241"/>
+<path fill="#ffffff" d="M24 92h192v84h-192z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M24 92h192v84h-192z"/>
+<text x="40" y="130" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Browsers</text>
+<text x="40" y="151" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Dashboard and API</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M217 134L342 134M335 127L342 134L335 141"/>
+<text x="268" y="125" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="13" font-weight="400" fill="#4a5265" text-anchor="middle">HTTPS</text>
+<path fill="#ffffff" d="M24 192h192v84h-192z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M24 192h192v84h-192z"/>
+<text x="40" y="230" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Visitors</text>
+<text x="40" y="251" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Public status pages</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M217 234L342 234M335 227L342 234L335 241"/>
+<text x="268" y="225" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="13" font-weight="400" fill="#4a5265" text-anchor="middle">HTTPS</text>
+<path fill="#ffffff" d="M24 342h192v84h-192z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M24 342h192v84h-192z"/>
+<text x="40" y="380" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Scheduled jobs</text>
+<text x="40" y="401" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Send heartbeats</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M217 384L342 384M335 377L342 384L335 391"/>
+<text x="268" y="375" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="13" font-weight="400" fill="#4a5265" text-anchor="middle">HTTPS</text>
+<path fill="#ffffff" d="M24 492h192v84h-192z"/>
+<path fill="none" stroke="#2f4de0" stroke-width="1.5" d="M24 492h192v84h-192z"/>
+<text x="40" y="530" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Agents</text>
+<text x="40" y="551" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Dial out from your hosts</text>
+<path fill="none" stroke="#2f4de0" stroke-width="2" d="M217 534L342 534M335 527L342 534L335 541"/>
+<text x="268" y="525" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="13" font-weight="400" fill="#2a45cc" text-anchor="middle">WebSocket</text>
+<path fill="#ffffff" d="M984 92h192v84h-192z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M984 92h192v84h-192z"/>
+<text x="1000" y="130" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Your services</text>
+<text x="1000" y="151" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">HTTP, TCP, DNS, TLS, …</text>
+<path fill="#ffffff" d="M984 292h192v84h-192z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M984 292h192v84h-192z"/>
+<text x="1000" y="330" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Channels</text>
+<text x="1000" y="351" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Email, chat, webhooks</text>
+<path fill="#ffffff" d="M984 392h192v84h-192z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M984 392h192v84h-192z"/>
+<text x="1000" y="430" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">Provider feeds</text>
+<text x="1000" y="451" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">Public status pages</text>
+<path fill="none" stroke="#131722" stroke-width="2" d="M857 134L982 134M975 127L982 134L975 141M857 334L982 334M975 327L982 334L975 341M857 434L982 434M975 427L982 434L975 441M600 602L600 646M593 639L600 646L607 639"/>
+<text x="932" y="125" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="13" font-weight="400" fill="#4a5265" text-anchor="middle">Checks</text>
+<text x="932" y="325" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="13" font-weight="400" fill="#4a5265" text-anchor="middle">Alerts</text>
+<text x="932" y="425" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="13" font-weight="400" fill="#4a5265" text-anchor="middle">Polls</text>
+<path fill="#ffffff" d="M320 648h560v72h-560z"/>
+<path fill="none" stroke="#b9c0ce" stroke-width="1.5" d="M320 648h560v72h-560z"/>
+<text x="336" y="680" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="17" font-weight="650" fill="#131722">SQL database</text>
+<text x="336" y="701" font-family="'Hanken Grotesk Variable','Hanken Grotesk',system-ui,sans-serif" font-size="14" font-weight="400" fill="#4a5265">SQLite, PostgreSQL, MySQL or MariaDB</text>
+</svg>

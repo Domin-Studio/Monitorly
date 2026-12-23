@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1584 720" role="img">
+<title>A wall of uptime history in which the Monitorly mark appears</title>
+<path fill="#ffffff" d="M0 0h1584v720H0z"/>
+<defs><pattern id="hero-light-idle" width="12" height="48" x="408" y="-24" patternUnits="userSpaceOnUse"><path fill="#dde1e9" d="M0 0h8v42H0z"/></pattern><pattern id="hero-light-bars" width="12" height="48" x="408" y="-24" patternUnits="userSpaceOnUse"><path fill="#131722" d="M0 0h8v42H0z"/></pattern><pattern id="hero-light-live" width="12" height="48" x="408" y="-24" patternUnits="userSpaceOnUse"><path fill="#2f4de0" d="M0 0h8v42H0z"/></pattern></defs>
+<path fill="url(#hero-light-idle)" d="M0 0h1584v720h-1584z"/>
+<path fill="#ffffff" d="M456 72h96v576H456zM600 72l96 96v288L600 360zM744 216l48 48 48 -48v288l-48 48 -48 -48zM984 72v288l-96 96V168zM1032 72h96v576h-96z"/>
+<path fill="url(#hero-light-bars)" d="M456 72h96v576H456zM600 72l96 96v288L600 360zM744 216l48 48 48 -48v288l-48 48 -48 -48zM984 72v288l-96 96V168z"/>
+<path fill="url(#hero-light-live)" d="M1032 72h96v576h-96z"/>
+</svg>
