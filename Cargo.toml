@@ -1,0 +1,71 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/server", "apps/agent", "apps/cli"]
+# Plugins compile to wasm32 and are built separately, see plugins/README.md.
+exclude = ["plugins", "apps/dashboard"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "Apache-2.0"
+repository = "https://github.com/Domin-Studio/Monitorly"
+authors = ["Domin Studio"]
+
+[workspace.dependencies]
+monitorly-core = { path = "crates/core", version = "0.1.0" }
+monitorly-security = { path = "crates/security", version = "0.1.0" }
+monitorly-db = { path = "crates/db", version = "0.1.0" }
+monitorly-engine = { path = "crates/engine", version = "0.1.0" }
+monitorly-monitoring = { path = "crates/monitoring", version = "0.1.0" }
+monitorly-notifications = { path = "crates/notifications", version = "0.1.0" }
+monitorly-providers = { path = "crates/providers", version = "0.1.0" }
+monitorly-plugins = { path = "crates/plugins", version = "0.1.0" }
+monitorly-status-pages = { path = "crates/status-pages", version = "0.1.0" }
+
+anyhow = "1"
+async-trait = "0.1"
+base64 = "0.23"
+bytes = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
+chrono-tz = "0.10"
+clap = { version = "4.6", features = ["derive", "env"] }
+futures-util = "0.3"
+hex = "0.4"
+regex = "1"
+# Ring is selected everywhere so builds need no NASM/CMake toolchain.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2", "json", "stream", "gzip"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+semver = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "any", "sqlite", "postgres", "mysql"] }
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "handshake", "rustls-tls-webpki-roots"] }
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+url = { version = "2", features = ["serde"] }
+uuid = { version = "1", features = ["v7", "v4"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
