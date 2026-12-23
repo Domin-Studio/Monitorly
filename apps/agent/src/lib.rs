@@ -2,7 +2,6 @@
 
 pub mod client;
 pub mod config;
-pub mod logfile;
 pub mod outbox;
 pub mod policy;
 pub mod state;

@@ -7,6 +7,7 @@ pub mod agent;
 pub mod check;
 pub mod error;
 pub mod event;
+pub mod logfile;
 pub mod model;
 pub mod permission;
 

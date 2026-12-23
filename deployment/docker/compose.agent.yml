@@ -1,0 +1,23 @@
+# A Monitorly agent in a container. Create the agent in the dashboard first and put its address and
+# token into .env:
+#
+#   MONITORLY_AGENT_SERVER=https://monitorly.example.com
+#   MONITORLY_AGENT_TOKEN=mag_...
+#
+# In a container the agent sees the network, but not the processes and disks of the machine. To monitor
+# the machine itself, install the agent directly: docs/agents.md.
+services:
+  agent:
+    image: ghcr.io/domin-studio/monitorly-agent:latest
+    restart: unless-stopped
+    environment:
+      MONITORLY_AGENT_SERVER: ${MONITORLY_AGENT_SERVER:?set MONITORLY_AGENT_SERVER in .env}
+      MONITORLY_AGENT_TOKEN: ${MONITORLY_AGENT_TOKEN:?set MONITORLY_AGENT_TOKEN in .env}
+    volumes:
+      - agent-state:/var/lib/monitorly-agent
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  agent-state:

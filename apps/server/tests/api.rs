@@ -273,6 +273,10 @@ async fn roles_and_token_scopes_are_enforced() {
     assert!(!list.to_string().contains(t["token"].as_str().unwrap()));
     w.owner.delete(&format!("ORG/api-tokens/{}", t["api_token"]["id"].as_str().unwrap())).await.ok();
     ci.get(&path).await.fails(401, "unauthenticated");
+    // The server's environment is not for organisation administrators.
+    let env = json!({ "name": "E", "source": "env", "value": "MONITORLY_SECRET_X" });
+    admin.post("ORG/secrets", env.clone()).await.fails(403, "forbidden");
+    w.owner.post("ORG/secrets", env).await.ok();
     // A token cannot do more than the person who made it.
     let r = editor.post("ORG/api-tokens", json!({ "name": "x", "scopes": ["secrets:read"] })).await;
     assert!(r.status == 403 || r.status == 422, "{r:?}");

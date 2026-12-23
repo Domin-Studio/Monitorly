@@ -1,7 +1,7 @@
 //! Process configuration: environment first, then `monitorly.toml` in the data directory (written by
 //! the setup wizard), then defaults. Settings that can change at runtime live in the database.
 
-use std::{net::SocketAddr, path::PathBuf};
+use std::{collections::HashMap, net::SocketAddr, path::PathBuf, sync::OnceLock};
 
 use anyhow::{Context, Result, bail};
 use ipnet::IpNet;
@@ -30,8 +30,38 @@ struct FileConfig {
     database_url: Option<String>,
 }
 
-fn var(name: &str) -> Option<String> {
-    std::env::var(name).ok().map(|v| v.trim().to_owned()).filter(|v| !v.is_empty())
+static ENV_FILE: OnceLock<HashMap<String, String>> = OnceLock::new();
+
+/// Reads `NAME=value` lines, the format that Docker and systemd use as well.
+fn parse_env(text: &str) -> Result<HashMap<String, String>> {
+    let mut map = HashMap::new();
+    for (i, line) in text.trim_start_matches('\u{feff}').lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        // Never quote the line: it may hold a password.
+        let (name, value) = line.split_once('=').with_context(|| format!("line {} has no `=`", i + 1))?;
+        let value = value.trim();
+        let quoted = ['"', '\''].iter().find_map(|q| value.strip_prefix(*q)?.strip_suffix(*q));
+        map.insert(name.trim().to_owned(), quoted.unwrap_or(value).to_owned());
+    }
+    Ok(map)
+}
+
+/// Makes the settings in a file available. Real environment variables take precedence.
+pub fn use_env_file(path: &std::path::Path) -> Result<()> {
+    let text = std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
+    let map = parse_env(&text).with_context(|| path.display().to_string())?;
+    ENV_FILE.set(map).map_err(|_| anyhow::anyhow!("only one settings file can be used"))
+}
+
+pub fn var(name: &str) -> Option<String> {
+    std::env::var(name)
+        .ok()
+        .or_else(|| ENV_FILE.get()?.get(name).cloned())
+        .map(|v| v.trim().to_owned())
+        .filter(|v| !v.is_empty())
 }
 
 /// Reads `NAME`, or the file named by `NAME_FILE` for Docker and Kubernetes secrets.
@@ -133,5 +163,19 @@ impl Config {
             Some(k) => monitorly_security::Vault::from_keys(k).context("MONITORLY_MASTER_KEY")?,
             None => monitorly_security::Vault::load_or_create(&self.data_dir.join("master.key"))?,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn env_files() {
+        let m = parse_env("\u{feff}# comment\r\nA=1\r\n\nB = \"x = y\"\nC='z'\nD=\n").unwrap();
+        let get = |k: &str| m.get(k).map(String::as_str);
+        assert_eq!((get("A"), get("B"), get("C"), get("D")), (Some("1"), Some("x = y"), Some("z"), Some("")));
+        let e = format!("{:#}", parse_env("A=1\nhunter2").unwrap_err());
+        assert!(e.contains("line 2") && !e.contains("hunter2"));
     }
 }

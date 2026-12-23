@@ -52,7 +52,11 @@ fn valid_name(name: &str) -> Result<String> {
     Ok(n.to_owned())
 }
 
-fn check_value(source: &str, value: &str) -> Result<()> {
+fn check_value(org: &Org, source: &str, value: &str) -> Result<()> {
+    if source == "env" {
+        // The environment belongs to whoever runs the server, not to an organisation on it.
+        org.auth.instance_admin()?;
+    }
     if value.is_empty() || value.len() > MAX_VALUE {
         return Err(Error::field("value", "must have between 1 byte and 64 KiB"));
     }
@@ -96,7 +100,7 @@ pub async fn create(
     let name = valid_name(&b.name.unwrap_or_default())?;
     let source = b.source.unwrap_or_else(|| "value".into());
     let value = b.value.unwrap_or_default();
-    check_value(&source, &value)?;
+    check_value(&org, &source, &value)?;
     let id = new_id("sec");
     let now = now_ms();
     app.db
@@ -172,7 +176,7 @@ pub async fn update(
     }
     let rotated = b.value.is_some();
     if let Some(v) = b.value {
-        check_value(&source, &v)?;
+        check_value(&org, &source, &v)?;
         app.db
             .exec(
                 "UPDATE secrets SET source = ?, value = ?, version = version + 1, updated_at = ? WHERE id = ?",

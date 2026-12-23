@@ -6,9 +6,14 @@ use std::{
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
+use monitorly_core::logfile::LogFile;
 use monitorly_db::{Db, PoolConfig, params};
 use monitorly_security::{Vault, password};
-use monitorly_server::{config::Config, serve, services::rekey};
+use monitorly_server::{
+    config::{self, Config},
+    serve,
+    services::rekey,
+};
 use tokio_util::sync::CancellationToken;
 
 #[derive(Parser)]
@@ -18,6 +23,9 @@ use tokio_util::sync::CancellationToken;
     about = "Self-hosted monitoring. Settings are read from environment variables."
 )]
 struct Cli {
+    /// Read settings from a file with NAME=value lines. Environment variables take precedence.
+    #[arg(long, global = true, value_name = "FILE")]
+    env_file: Option<PathBuf>,
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -49,15 +57,23 @@ enum Command {
     },
 }
 
-fn log() {
-    let filter = tracing_subscriber::EnvFilter::try_from_env("MONITORLY_LOG")
-        .unwrap_or_else(|_| "info,sqlx=warn,hyper=warn,hickory_resolver=error,hickory_proto=error".into());
+fn log() -> Result<()> {
+    let filter = config::var("MONITORLY_LOG")
+        .and_then(|f| f.parse::<tracing_subscriber::EnvFilter>().ok())
+        .unwrap_or_else(|| "info,sqlx=warn,hyper=warn,hickory_resolver=error,hickory_proto=error".into());
     let builder = tracing_subscriber::fmt().with_env_filter(filter).with_target(false);
-    if std::env::var("MONITORLY_LOG_FORMAT").is_ok_and(|f| f == "json") {
+    if let Some(path) = config::var("MONITORLY_LOG_FILE") {
+        // For systems without a service journal. The file is limited in size.
+        let file = LogFile::open(path.as_ref()).with_context(|| format!("cannot write to {path}"))?;
+        builder.with_ansi(false).with_writer(std::sync::Mutex::new(file)).init();
+        return Ok(());
+    }
+    if config::var("MONITORLY_LOG_FORMAT").is_some_and(|f| f == "json") {
         builder.json().init();
     } else {
         builder.with_ansi(std::io::stdout().is_terminal()).init();
     }
+    Ok(())
 }
 
 async fn open(config: &Config) -> Result<Db> {
@@ -95,10 +111,13 @@ async fn main() -> Result<()> {
         return Ok(());
     }
     monitorly_security::install_crypto_provider();
+    if let Some(f) = &cli.env_file {
+        config::use_env_file(f)?;
+    }
     let config = Config::load()?;
     match cli.command.unwrap_or(Command::Serve) {
         Command::Serve => {
-            log();
+            log()?;
             let stop = CancellationToken::new();
             let signal = stop.clone();
             tokio::spawn(async move {

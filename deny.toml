@@ -1,0 +1,40 @@
+# Checked in CI with cargo-deny: known vulnerabilities, licences and where dependencies come from.
+
+[graph]
+all-features = false
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+confidence-threshold = 0.9
+allow = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0", # Mozilla root certificates
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0", # the CSS parser; applies per file, and its files are used unmodified
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+deny = [
+    # One TLS library everywhere, see docs/adr/0005-ring.md.
+    { crate = "openssl-sys" },
+    { crate = "aws-lc-rs" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -1,0 +1,15 @@
+# Everything is excluded, then what the build needs is added back.
+*
+!Cargo.toml
+!Cargo.lock
+!rustfmt.toml
+!crates
+!apps
+**/node_modules
+**/target
+**/dist
+**/test-results
+**/playwright-report
+**/.env
+**/*.key
+**/*.db

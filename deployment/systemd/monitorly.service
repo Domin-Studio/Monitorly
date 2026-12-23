@@ -1,0 +1,48 @@
+# Monitorly server as a systemd service. Installation steps: docs/installation.md
+[Unit]
+Description=Monitorly server
+Documentation=https://github.com/Domin-Studio/Monitorly/blob/main/docs/installation.md
+Wants=network-online.target
+After=network-online.target postgresql.service mysql.service mariadb.service
+
+[Service]
+User=monitorly
+Group=monitorly
+EnvironmentFile=-/etc/monitorly/server.env
+Environment=MONITORLY_DATA_DIR=/var/lib/monitorly
+ExecStart=/usr/local/bin/monitorly-server
+Restart=always
+RestartSec=5
+# Finishes running checks and stores their results.
+TimeoutStopSec=40
+StateDirectory=monitorly
+StateDirectoryMode=0700
+LimitNOFILE=65536
+
+# Raw sockets for ping, and ports below 1024 when serving HTTPS directly. Nothing else is granted.
+AmbientCapabilities=CAP_NET_RAW CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_BIND_SERVICE
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

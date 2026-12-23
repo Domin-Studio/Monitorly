@@ -1,0 +1,19 @@
+{
+	# Caddy asks Monitorly before it requests a certificate, so nobody can make it obtain
+	# certificates for arbitrary names pointed at this server.
+	on_demand_tls {
+		ask http://monitorly:8080/api/v1/tls/ask
+	}
+}
+
+{$MONITORLY_DOMAIN} {
+	reverse_proxy monitorly:8080
+}
+
+# Custom domains of status pages.
+https:// {
+	tls {
+		on_demand
+	}
+	reverse_proxy monitorly:8080
+}

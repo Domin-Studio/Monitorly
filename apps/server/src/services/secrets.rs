@@ -112,7 +112,7 @@ pub async fn resolve(app: &App, org: &str, value: &mut Value) -> Result<Redactor
         };
         let stored = app.vault.decrypt(&stored, &context(&id))?;
         let plain = if source == "env" {
-            std::env::var(stored.as_str()).map_err(|_| {
+            crate::config::var(stored.as_str()).ok_or_else(|| {
                 Error::invalid(format!("The environment variable for the secret `{name}` is not set"))
             })?
         } else {

@@ -1,0 +1,49 @@
+# Monitorly with MySQL. Put DATABASE_PASSWORD (letters and digits) into .env next to this file, then:
+#
+#   docker compose -f compose.mysql.yml up -d
+#
+# For MariaDB, use the image `mariadb:11.8` and the health check
+#   ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+# and set DATABASE_TYPE to mariadb. Everything else stays the same.
+services:
+  monitorly:
+    image: ghcr.io/domin-studio/monitorly:latest
+    restart: unless-stopped
+    depends_on:
+      database: { condition: service_healthy }
+    ports:
+      - "${MONITORLY_PORT:-8080}:8080"
+    environment:
+      MONITORLY_PUBLIC_URL: ${MONITORLY_PUBLIC_URL:-http://localhost:8080}
+      MONITORLY_TRUSTED_PROXIES: ${MONITORLY_TRUSTED_PROXIES:-}
+      MONITORLY_SETUP_TOKEN: ${MONITORLY_SETUP_TOKEN:-}
+      DATABASE_TYPE: mysql
+      DATABASE_URL: mysql://monitorly:${DATABASE_PASSWORD:?set DATABASE_PASSWORD in .env}@database:3306/monitorly
+    volumes:
+      - monitorly-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 40s
+
+  database:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_USER: monitorly
+      MYSQL_PASSWORD: ${DATABASE_PASSWORD}
+      MYSQL_DATABASE: monitorly
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      # Over TCP: the temporary server used during initialisation only listens on a socket.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u monitorly -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+volumes:
+  # Holds the master key, even though the data is in MySQL. Include it in backups.
+  monitorly-data:
+  database:

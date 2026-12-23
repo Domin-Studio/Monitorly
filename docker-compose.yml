@@ -1,0 +1,29 @@
+# Monitorly with SQLite: one container, one volume.
+#
+#   docker compose up -d
+#   docker compose logs monitorly     # shows the setup token
+#
+# Then open http://localhost:8080. Other databases and HTTPS: deployment/docker/.
+services:
+  monitorly:
+    image: ghcr.io/domin-studio/monitorly:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${MONITORLY_PORT:-8080}:8080"
+    environment:
+      MONITORLY_PUBLIC_URL: ${MONITORLY_PUBLIC_URL:-http://localhost:8080}
+      MONITORLY_MASTER_KEY: ${MONITORLY_MASTER_KEY:-}
+      MONITORLY_METRICS_TOKEN: ${MONITORLY_METRICS_TOKEN:-}
+      MONITORLY_TRUSTED_PROXIES: ${MONITORLY_TRUSTED_PROXIES:-}
+      MONITORLY_SETUP_TOKEN: ${MONITORLY_SETUP_TOKEN:-}
+    volumes:
+      - monitorly-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Finishes running checks and stores their results.
+    stop_grace_period: 40s
+
+volumes:
+  monitorly-data:

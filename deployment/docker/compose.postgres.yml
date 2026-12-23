@@ -1,0 +1,43 @@
+# Monitorly with PostgreSQL. Put DATABASE_PASSWORD (letters and digits) into .env next to this file, then:
+#
+#   docker compose -f compose.postgres.yml up -d
+services:
+  monitorly:
+    image: ghcr.io/domin-studio/monitorly:latest
+    restart: unless-stopped
+    depends_on:
+      database: { condition: service_healthy }
+    ports:
+      - "${MONITORLY_PORT:-8080}:8080"
+    environment:
+      MONITORLY_PUBLIC_URL: ${MONITORLY_PUBLIC_URL:-http://localhost:8080}
+      MONITORLY_TRUSTED_PROXIES: ${MONITORLY_TRUSTED_PROXIES:-}
+      MONITORLY_SETUP_TOKEN: ${MONITORLY_SETUP_TOKEN:-}
+      DATABASE_TYPE: postgres
+      DATABASE_URL: postgres://monitorly:${DATABASE_PASSWORD:?set DATABASE_PASSWORD in .env}@database:5432/monitorly
+    volumes:
+      - monitorly-data:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 40s
+
+  database:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: monitorly
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: monitorly
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitorly -d monitorly"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  # Holds the master key, even though the data is in PostgreSQL. Include it in backups.
+  monitorly-data:
+  database:

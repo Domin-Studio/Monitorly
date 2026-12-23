@@ -1,0 +1,42 @@
+# Monitorly behind Caddy, which obtains and renews certificates for the dashboard and for the custom
+# domains of status pages. Ports 80 and 443 must be reachable from the internet.
+#
+#   MONITORLY_DOMAIN=monitorly.example.com docker compose -f compose.caddy.yml up -d
+services:
+  monitorly:
+    image: ghcr.io/domin-studio/monitorly:latest
+    restart: unless-stopped
+    environment:
+      MONITORLY_PUBLIC_URL: https://${MONITORLY_DOMAIN:?set MONITORLY_DOMAIN in .env}
+      # Caddy's address inside the network below.
+      MONITORLY_TRUSTED_PROXIES: 172.30.80.0/24
+      MONITORLY_SETUP_TOKEN: ${MONITORLY_SETUP_TOKEN:-}
+    volumes:
+      - monitorly-data:/data
+    networks: [web]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 40s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      MONITORLY_DOMAIN: ${MONITORLY_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [web]
+
+networks:
+  web:
+    ipam:
+      config: [{ subnet: 172.30.80.0/24 }]
+
+volumes:
+  monitorly-data:
+  caddy-data:
+  caddy-config:

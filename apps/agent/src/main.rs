@@ -11,11 +11,11 @@ use clap::{Args, Parser, Subcommand};
 use monitorly_agent::{
     client::{Agent, Executor, Timing},
     config::{Config, Init, Overrides, default_path},
-    logfile::LogFile,
     policy::net_policy,
     state::State,
     update::{Outcome, Updater, asset_name, release_key},
 };
+use monitorly_core::logfile::LogFile;
 use monitorly_core::{
     agent::HostMetrics,
     check::{CheckOutcome, CheckSpec},
