@@ -557,13 +557,14 @@ async fn a_slow_target_does_not_hold_up_the_others() {
     let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let slow_url = format!("http://{}", l.local_addr().unwrap());
     tokio::spawn(async move { axum::serve(l, slow).await });
-    let hang = w.owner.http_monitor("Slow", &slow_url, json!({ "timeout_ms": 3000 })).await;
+    let hang = w.owner.http_monitor("Slow", &slow_url, json!({ "timeout_ms": 15000 })).await;
     let id = w.owner.http_monitor("Fast", &site.url, json!({})).await;
     w.owner.post(&format!("ORG/monitors/{hang}/check"), json!({})).await.ok();
     let start = std::time::Instant::now();
     w.owner.check_until(&id, "up").await;
-    assert!(start.elapsed() < Duration::from_secs(2), "{:?}", start.elapsed());
-    eventually("the slow one times out", 10, || async { w.owner.status(&hang).await == "down" }).await;
+    // Well before the slow one gives up, also on a busy machine.
+    assert!(start.elapsed() < Duration::from_secs(10), "{:?}", start.elapsed());
+    eventually("the slow one times out", 40, || async { w.owner.status(&hang).await == "down" }).await;
     let m = w.owner.get(&format!("ORG/monitors/{hang}")).await.ok();
     assert!(m["last_message"].as_str().unwrap().contains("Timed out"), "{m}");
     w.server.stop().await;

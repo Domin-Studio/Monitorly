@@ -22,7 +22,8 @@ Updated 2026-12-23. For plans, see the [roadmap](ROADMAP.md); for changes, the [
 
 ## In progress
 
-- Making the container images public in the package settings on GitHub. Until then, Docker Compose builds them from source
+- Making the container images public in the package settings on GitHub. Until then, only the
+  `docker-compose.yml` in the main folder works without signing in, because it builds from source
 
 ## Remaining for later versions
 
