@@ -14,8 +14,10 @@ workspace = true
 [dependencies]
 chrono.workspace = true
 chrono-tz.workspace = true
+cssparser = "0.38"
 monitorly-core.workspace = true
+pulldown-cmark = { version = "0.13", default-features = false }
 serde.workspace = true
 serde_json.workspace = true
-thiserror.workspace = true
+serde_path_to_error = "0.1"
 url.workspace = true

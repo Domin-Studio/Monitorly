@@ -1,0 +1,7 @@
+.editor a,.editor button,.editor input,.editor summary{pointer-events:none}
+.editor .col:empty,.editor .placeholder{display:grid;place-items:center;min-height:72px;padding:14px 18px;border:1px dashed var(--rule);border-radius:var(--r-s);color:var(--muted);font-size:.875em;text-align:center}
+.editor .col:empty::before{content:attr(data-empty)}
+.editor .mon.unknown{color:var(--muted)}
+@media (min-width:1025px){.editor .hide-desktop{opacity:.35}}
+@media (min-width:641px) and (max-width:1024px){.editor .hide-tablet{opacity:.35}}
+@media (max-width:640px){.editor .hide-mobile{opacity:.35}}
